@@ -1,0 +1,30 @@
+:root {
+  --bg-app: #081120;
+  --bg-surface: #0d1b32;
+  --bg-raised: #13244a;
+  --hairline: rgba(103, 232, 249, 0.14);
+  --emerald-600: #059669;
+  --emerald-400: #34d399;
+  --emerald-deep: #064e3b;
+  --cyan-400: #22d3ee;
+  --cyan-200: #a5f3fc;
+  --text-1: #e8f3f5;
+  --text-2: #93a8bd;
+  --risk: #fb7185;
+  --warn: #fbbf24;
+  --glass: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+  --glow: color-mix(in srgb, var(--emerald-600) 22%, transparent);
+  /* Processor series, in the order of the processors list. */
+  --series-0: #34d399;
+  --series-1: #22d3ee;
+  --series-2: #a78bfa;
+  --series-3: #fbbf24;
+  --series-4: #fb7185;
+  --series-5: #60a5fa;
+  --series-6: #94a3b8;
+  --halo: #081120;
+  --on-map: #ffffff;
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}

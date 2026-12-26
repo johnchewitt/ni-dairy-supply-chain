@@ -1,0 +1,59 @@
+# ROADMAP.md — NI Dairy Supply Chain Demonstrator
+
+Seven stages. Each stage ends at a **gate**: `npm run typecheck`, `npm run build`, `npm run test` (and from Stage 1, `npm run test:e2e`) all pass, the preview runs with zero console errors, and the stage's checklist below is demonstrably true in the browser. Do not start stage N+1 with stage N's gate open. PROMPTS.md carries the build and verification prompts for each stage.
+
+## Stage 0 — Foundation (shell, theme, no map yet)
+
+Scaffold Vite + React 19 + TS strict; install and PIN @arcgis/core ~5.1, @arcgis/map-components ~5.1, @esri/calcite-components ~5.1 (verify no peer warnings), zustand, zod, echarts, @fontsource (Sora, Manrope, IBM Plex Mono); eslint + vitest + playwright configured. Theme tokens + Calcite dark overrides. Full layout shell with placeholder content: header (logo fallback, SYNTHETIC badge, view switcher disabled), nav rail, collapsible filter panel (empty), map region placeholder, floating KPI cards (skeletons), timeline bar placeholder, insights panel (empty state). Branded loading splash; root ErrorBoundary.
+
+**Gate adds:** layout matches the contract at 1440px, 1024px and 390px; panels collapse/expand; recorded dependency versions appended to CLAUDE.md.
+
+## Stage 1 — Map core + data layer
+
+`loadFarms.ts` with zod validation; dataStore with loading/error/ready; `<arcgis-map>` with dark basemap; farms FeatureLayer (UniqueValueRenderer by processor, size by litres); plant sites layer; popups with formatted values + "(synthetic)"; LGD outlines; map skeleton + error overlay states. Playwright smoke: boots clean, `arcgisViewReadyChange` fires, farms render.
+
+**Gate adds:** map visibly loads with ~3,050 points coloured by processor; kill the network in devtools and reload → data ErrorState with Retry, no blank screen; calibration unit test (totals per DATA_SOURCES.md) passes.
+
+**Basemap picker (added 26 December 2026):** Dark grey (default), OpenStreetMap, Imagery, Imagery with labels and Light grey (ids in CLAUDE.md). A keyboard-accessible control on the map, usable at 390px. Switching changes `map.basemap` only: same MapView, same layers, filters and extent. A basemap that fails to load shows a message and offers to return to the previous one.
+
+**Stage 1 status (26 December 2026):** built, reviewed, and the six review faults fixed: map position reset, controls covering the phone popup, silent tile failures, margins not following resize, colliding site names, raw error text. Also fixed on retest: the side panels covered the top edge of the map credits. Site names appear from about 1:2,500,000 and need Esri's font server. Not yet verified: a real phone, Safari, a screen reader, `npm run test:e2e` with Playwright's own browser download, and a basemap that fails part-way through use (only the moment of choosing it is checked).
+
+**Gate adds (basemaps):** each of the five renders with correct attribution; switching keeps the view and layers; points and labels are legible on all five.
+
+## Stage 2 — KPIs + filters, wired state
+
+filterStore + selectors; FilterPanel live (processor, LGD, herd band, DVO; Clear all); KPI cards computed from `selectKpis`; FeatureFilter applied on the layer view; legend (bottom-left) with counts; filtered-to-zero empty states everywhere.
+
+**Gate adds:** pick any filter combo — map, KPI cards and legend counts agree exactly; zero-match state shows the Clear-filters path; e2e asserts KPI text changes when a filter is applied.
+
+**Supplier view (added 26 December 2026):** select a processor or one of its plant sites (in the filter panel or by clicking the site on the map) to see the farms assigned to it, on the map and in a searchable, sortable list (farm id, district, herd, litres, distance to site) with totals. Choosing a row zooms to that farm. The list is labelled synthetic; assignments are modelled, not real supply relationships. Other/direct farms have no site or distance.
+
+**Gate adds (supplier view):** list, map, KPI cards and legend agree for a chosen processor and a chosen site; clearing restores all farms; the list works at 390px.
+
+## Stage 3 — Insights panel + charts
+
+ECharts theme from tokens; `useEChart` hook; processor share bars + herd histogram in InsightsPanel, driven by the same selectors; legend click-to-isolate (store `iso`), reflected on map + charts; chart loading/empty states; panel ErrorBoundaries.
+
+**Gate adds:** isolate a processor → map dims others AND charts re-rank, from one store value; charts resize cleanly with panel collapse and window resize.
+
+## Stage 4 — Scenario engine + impact
+
+`scenario/engine.ts` pure functions + exhaustive unit tests; scenarioStore; Scenarios UI (kind selector; plant / corridor / DVO pickers); FeatureEffect highlighting (affected vivid, rest dimmed); impact readout in InsightsPanel (litres/yr at risk, % of pool, farms, by-processor bars); KPI "% at risk" card activates.
+
+**Gate adds:** scenario numbers in panel, KPI card and map tooltip all derive from `impact()` (spot-check one plant outage by hand against the CSV); engine coverage ~100% branches; e2e runs one scenario end-to-end.
+
+## Stage 5 — TB risk view + timeline
+
+View switcher live: TB ClassBreaksRenderer (breaks 9/11/13) + its legend, with estimated-DVO caveat shown; TimelineBar becomes a real chart fed by a static monthly price/production series file (two stacked single-axis mini-charts, brushing optional); About view rendering assumptions.json; Data view (the rail's Data item) showing data provenance.
+
+**Gate adds:** switching views swaps renderer + legend with no layer rebuild flicker; timeline tooltips formatted (p/l, m litres); About lists every assumption from the file, not hard-coded.
+
+## Stage 6 — Hardening, polish, handover
+
+Responsive audit (390px → 4k); keyboard + screen-reader pass (focus order, aria on custom panels, Calcite handles most); `prefers-reduced-motion`; performance pass (manual chunks, lazy insights, bundle report); full Playwright pack across Chromium + WebKit; Lighthouse ≥ 80 perf / ≥ 95 a11y; README quickstart; deploy artefact (`npm run build` output verified under `npm run preview` and hosting target).
+
+**Gate adds:** the full e2e pack green on both engines; a cold `npm ci && npm run build && npm run preview` on a clean clone works from the README alone.
+
+## Out of scope for the demonstrator (later phase)
+
+Real supplier data + auth tiers; road-network routing; live DAERA feeds; multi-sector replication (beef, eggs, horticulture); API backend. The seams for all of these are named in ARCHITECTURE.md — build to the seam, not past it.

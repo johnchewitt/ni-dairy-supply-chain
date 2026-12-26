@@ -1,0 +1,67 @@
+# DATA_SOURCES.md — NI Dairy Supply Chain Demonstrator
+
+Everything the app consumes, where it came from, and what is synthetic versus published. If the schema changes, change this file in the same commit.
+
+## Headline rule
+
+**Every farm record is synthetic.** The dataset reproduces the published *shape* of the NI dairy sector exactly (totals, distributions, shares) but no row is a real farm, no location is a real holding, and no farm→processor link is a real commercial relationship. The UI must say so on every screen (SYNTHETIC DATA badge) and in every popup ("(synthetic)").
+
+## Files (ship in /public/data/)
+
+### farms.json  (~3,050 records)
+
+Compact format: `{ cols, processors, floods, rows }` where `rows` is an array of arrays matching `cols`:
+
+| col | type | meaning |
+|---|---|---|
+| id | string | `SYNnnnn` synthetic identifier |
+| lat, lon | number | WGS84; placed inside real council-district polygons, NOT real holdings |
+| lgd | string | council district (11 LGDs, display names) |
+| dvo | string | nearest DAERA Divisional Veterinary Office area (10) |
+| herd | int | cows; lognormal, calibrated (see below) |
+| litres | int | annual production; calibrated to 2.80bn total |
+| proc | int | index into `processors` array |
+| plant | string | assigned collection site (nearest site of assigned processor) |
+| km | number\|null | great-circle km to that site; null for Other/direct |
+| tb | number | annual TB herd incidence % of the farm's DVO |
+| flood | int | 0 none; 1–3 = index into `floods` (illustrative corridors) |
+
+### processors.json / processors.csv
+
+Processor → sites (name, lat, lon) + assumed volume share. Sites are real public plant locations (Artigarvan, Newtownards, Pennybridge Ballymena, Dunmanbridge Cookstown, Omagh, Magheralin) plus two cross-border collection anchors (Tirlán, Aurivo) standing in for ROI processing.
+
+### lgd_simplified.json
+
+11 council-district polygons, simplified to ~250m tolerance, WGS84. Source: OSNI Open Data boundaries via the UK-GeoJSON compilation. Used for the vector basemap context and spatial allocation; attribution: "Contains public sector information licensed under OSNI Open Data".
+
+### assumptions.json
+
+Machine-readable log of every assumption: LGD weights, processor shares, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat. The About view renders this file — the app never hard-codes an assumption the file doesn't declare.
+
+## Calibration targets (published, December 2026)
+
+| Target | Value | Source |
+|---|---|---|
+| Dairy cows (June 2025) | 330,673 | DAERA/NISRA Agricultural Census 2025 — https://www.daera-ni.gov.uk/articles/agricultural-census-northern-ireland |
+| Dairy farms | ~3,050; mean herd 108; ~40% of herds >100 | census reporting (Irish Farmers Journal from DAERA census) |
+| Raw milk 2025 | 2.80bn litres | DAERA agricultural incomes (TIFF) 2025 release |
+| NI TB annual herd incidence | 9.57% (12m, late 2025); Newtownards 13.90%, Coleraine 10.74% published; other DVOs **estimated** | DAERA TB monthly statistics — https://www.daera-ni.gov.uk/publications/tuberculosis-disease-statistics-northern-ireland-2026 |
+| Monthly price/production series (timeline, later stage) | e.g. Apr 2026: 33.45 p/l, 265.85m litres | DAERA milk price & production statistics — https://www.daera-ni.gov.uk/articles/milk-price-quality-and-production-statistics |
+
+## Assumptions awaiting replacement (flag in UI as "modelled")
+
+| Assumption | Replace with |
+|---|---|
+| LGD distribution of dairy farms | DAERA census LGD/DEA table (open data) |
+| Processor volume shares (Lakeland 42, Dale Farm 30, Strathroy 10, Tirlán 6, Leprino 5, Aurivo 4, Other 3) | Purchaser returns / processor data under agreement |
+| Farm→processor assignment (gravity model) | Real supplier lists from participating processors |
+| Flood corridors (3 illustrative polylines) | DfI Rivers flood maps |
+| DVO TB values other than Newtownards & Coleraine | DAERA TB statistics tables |
+
+## Later-phase sources (not in this repo)
+
+Processor supplier locations and routes (data-sharing agreement); DAERA dairy register and purchaser-coded locations (agreement); UPRN geocoding via Pointer. Public views aggregate to catchment/DEA; farm-level detail never ships to the client in the public app. Design the data layer so these arrive via API later without UI changes.
+
+## Regeneration
+
+The dataset is produced by `generate.py` (kept alongside the delivered data files; seed 42, re-runnable in seconds). To regenerate after changing an assumption: edit the constants at the top, run, copy outputs into /public/data/, update assumptions.json — and re-run the Vitest calibration test, which asserts the totals above against the shipped file.

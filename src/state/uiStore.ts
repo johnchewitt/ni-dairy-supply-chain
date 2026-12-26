@@ -1,0 +1,53 @@
+import { create } from 'zustand';
+import { DEFAULT_BASEMAP, type BasemapId } from '../map/basemaps';
+
+export type PanelName = 'filters' | 'insights' | 'timeline';
+export type SidePanelName = Exclude<PanelName, 'timeline'>;
+
+interface UiState {
+  narrow: boolean;
+  basemap: BasemapId;
+  setBasemap: (basemap: BasemapId) => void;
+  open: Record<PanelName, boolean>;
+  /** Side panels as they were before the screen became narrow, restored when it widens. */
+  saved: Record<SidePanelName, boolean>;
+  setNarrow: (narrow: boolean) => void;
+  toggle: (panel: PanelName) => void;
+  close: (panel: PanelName) => void;
+  showMap: () => void;
+  reset: () => void;
+}
+
+export const NARROW_QUERY = '(max-width: 899px)';
+const startsNarrow = typeof window !== 'undefined' && window.matchMedia(NARROW_QUERY).matches;
+const defaultOpen = (narrow: boolean) => ({ filters: !narrow, insights: !narrow, timeline: true });
+
+export const useUiStore = create<UiState>((set) => ({
+  narrow: startsNarrow,
+  basemap: DEFAULT_BASEMAP,
+  setBasemap: (basemap) => set({ basemap }),
+  open: defaultOpen(startsNarrow),
+  saved: { filters: true, insights: true },
+  setNarrow: (narrow) =>
+    set((s) => {
+      if (narrow === s.narrow) return s;
+      const { filters, insights } = s.open;
+      // Narrow screens show side panels as overlays, so start with the map clear.
+      if (narrow) return { narrow, saved: { filters, insights }, open: { ...s.open, filters: false, insights: false } };
+      return {
+        narrow,
+        open: { ...s.open, filters: filters || s.saved.filters, insights: insights || s.saved.insights },
+      };
+    }),
+  toggle: (panel) =>
+    set((s) => {
+      const next = !s.open[panel];
+      const open = { ...s.open, [panel]: next };
+      // Only one overlay at a time.
+      if (next && s.narrow && panel !== 'timeline') open[panel === 'filters' ? 'insights' : 'filters'] = false;
+      return { open };
+    }),
+  close: (panel) => set((s) => ({ open: { ...s.open, [panel]: false } })),
+  showMap: () => set((s) => ({ open: { ...s.open, filters: false, insights: false } })),
+  reset: () => set((s) => ({ open: defaultOpen(s.narrow) })),
+}));

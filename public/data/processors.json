@@ -1,0 +1,83 @@
+[
+ {
+  "name": "Lakeland Dairies",
+  "share": 0.42,
+  "sites": [
+   {
+    "name": "Artigarvan",
+    "lat": 54.87,
+    "lon": -7.4
+   },
+   {
+    "name": "Newtownards",
+    "lat": 54.592,
+    "lon": -5.7
+   }
+  ]
+ },
+ {
+  "name": "Dale Farm",
+  "share": 0.3,
+  "sites": [
+   {
+    "name": "Pennybridge, Ballymena",
+    "lat": 54.845,
+    "lon": -6.285
+   },
+   {
+    "name": "Dunmanbridge, Cookstown",
+    "lat": 54.63,
+    "lon": -6.8
+   }
+  ]
+ },
+ {
+  "name": "Strathroy Dairy",
+  "share": 0.1,
+  "sites": [
+   {
+    "name": "Omagh",
+    "lat": 54.577,
+    "lon": -7.297
+   }
+  ]
+ },
+ {
+  "name": "Tirlan",
+  "share": 0.06,
+  "sites": [
+   {
+    "name": "Cross-border collection (to ROI plants)",
+    "lat": 54.21,
+    "lon": -6.9
+   }
+  ]
+ },
+ {
+  "name": "Leprino Foods",
+  "share": 0.05,
+  "sites": [
+   {
+    "name": "Magheralin",
+    "lat": 54.419,
+    "lon": -6.272
+   }
+  ]
+ },
+ {
+  "name": "Aurivo",
+  "share": 0.04,
+  "sites": [
+   {
+    "name": "Cross-border collection NW (to ROI plants)",
+    "lat": 54.78,
+    "lon": -7.55
+   }
+  ]
+ },
+ {
+  "name": "Other/direct",
+  "share": 0.03,
+  "sites": []
+ }
+]

@@ -1,0 +1,21 @@
+import { useUiStore } from '../../state/uiStore';
+
+export function NavRail() {
+  const open = useUiStore((s) => s.open);
+  const toggle = useUiStore((s) => s.toggle);
+  const showMap = useUiStore((s) => s.showMap);
+  const mapOnly = !open.filters && !open.insights;
+  return (
+    <nav className="rail" aria-label="Main">
+      <calcite-action-bar expandDisabled layout="vertical">
+        <calcite-action icon="map" text="Map" label="Map: close side panels" data-testid="show-map" active={mapOnly} aria={{ pressed: mapOnly }} onClick={showMap} />
+        <calcite-action icon="filter" text="Filters" id="toggle-filters" data-testid="toggle-filters" active={open.filters} aria={{ pressed: open.filters }} onClick={() => toggle('filters')} />
+        <calcite-action icon="graph-bar" text="Insights" id="toggle-insights" data-testid="toggle-insights" active={open.insights} aria={{ pressed: open.insights }} onClick={() => toggle('insights')} />
+        <calcite-action icon="graph-time-series" text="Timeline" data-testid="toggle-timeline" active={open.timeline} aria={{ pressed: open.timeline }} onClick={() => toggle('timeline')} />
+        <calcite-action icon="flash" text="Scenarios (Stage 4)" disabled />
+        <calcite-action icon="data" text="Data (Stage 5)" data-testid="nav-data" disabled />
+        <calcite-action icon="information" text="About (Stage 5)" disabled />
+      </calcite-action-bar>
+    </nav>
+  );
+}

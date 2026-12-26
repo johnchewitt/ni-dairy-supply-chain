@@ -1,0 +1,77 @@
+{
+ "targets": {
+  "n_farms": 3050,
+  "total_cows": 330673,
+  "total_litres": 2800000000.0,
+  "avg_herd": 108,
+  "share_herds_over_100": 0.4
+ },
+ "lgd_weights_assumption": {
+  "Mid Ulster": 0.165,
+  "Fermanagh and Omagh": 0.15,
+  "Armagh Banbridge and Craigavon": 0.13,
+  "Newry Mourne and Down": 0.11,
+  "Causeway Coast and Glens": 0.1,
+  "Mid and East Antrim": 0.09,
+  "Derry and Strabane": 0.07,
+  "Antrim and Newtownabbey": 0.06,
+  "Lisburn and Castlereagh": 0.06,
+  "East Coast": 0.05,
+  "Belfast": 0.005
+ },
+ "processor_shares_assumption": {
+  "Lakeland Dairies": 0.42,
+  "Dale Farm": 0.3,
+  "Strathroy Dairy": 0.1,
+  "Tirlan": 0.06,
+  "Leprino Foods": 0.05,
+  "Aurivo": 0.04,
+  "Other/direct": 0.03
+ },
+ "tb_incidence_by_dvo": {
+  "Newtownards": {
+   "pct": 13.9,
+   "status": "cited"
+  },
+  "Coleraine": {
+   "pct": 10.74,
+   "status": "cited"
+  },
+  "Enniskillen": {
+   "pct": 11.4,
+   "status": "estimated"
+  },
+  "Armagh": {
+   "pct": 9.5,
+   "status": "estimated"
+  },
+  "Dungannon": {
+   "pct": 9.0,
+   "status": "estimated"
+  },
+  "Newry": {
+   "pct": 10.0,
+   "status": "estimated"
+  },
+  "Ballymena": {
+   "pct": 8.5,
+   "status": "estimated"
+  },
+  "Londonderry": {
+   "pct": 8.0,
+   "status": "estimated"
+  },
+  "Omagh": {
+   "pct": 8.5,
+   "status": "estimated"
+  },
+  "Mallusk": {
+   "pct": 8.0,
+   "status": "estimated"
+  }
+ },
+ "ni_tb_incidence_cited": 9.57,
+ "gravity_lambda_km": 35.0,
+ "flood_corridors": "illustrative only - replace with DfI Rivers flood maps",
+ "note": "ALL FARM RECORDS SYNTHETIC. Calibrated to DAERA June 2025 census and 2025 TIFF."
+}
