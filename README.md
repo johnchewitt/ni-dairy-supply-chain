@@ -6,6 +6,8 @@ Live site: https://johnchewitt.github.io/ni-dairy-supply-chain/
 
 This is Stage 1 of 7 (map and data). See `ROADMAP.md` for what comes next.
 
+Nearby farms are grouped into rings that show how many there are and which processors they supply. Untick "Group farms" or zoom in to see individual farms. The map needs a browser with WebGL 2.
+
 ## Run it
 
 Needs Node 22.

@@ -1,17 +1,26 @@
 import { useUiStore } from '../state/uiStore';
 import { BASEMAPS, type BasemapId } from './basemaps';
 
+/** The map settings bar: which basemap, and whether to group nearby farms. */
 export function BasemapPicker() {
   const basemap = useUiStore((s) => s.basemap);
   const setBasemap = useUiStore((s) => s.setBasemap);
+  const grouped = useUiStore((s) => s.grouped);
+  const setGrouped = useUiStore((s) => s.setGrouped);
   return (
-    <label className="basemap-picker">
-      <span>Basemap</span>
-      <select value={basemap} onChange={(e) => setBasemap(e.target.value as BasemapId)}>
-        {BASEMAPS.map((b) => (
-          <option key={b.id} value={b.id}>{b.label}</option>
-        ))}
-      </select>
-    </label>
+    <div className="basemap-picker">
+      <label>
+        <span>Basemap</span>
+        <select value={basemap} onChange={(e) => setBasemap(e.target.value as BasemapId)}>
+          {BASEMAPS.map((b) => (
+            <option key={b.id} value={b.id}>{b.label}</option>
+          ))}
+        </select>
+      </label>
+      <label className="group-toggle">
+        <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} />
+        Group farms
+      </label>
+    </div>
   );
 }

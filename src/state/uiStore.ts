@@ -8,6 +8,9 @@ interface UiState {
   narrow: boolean;
   basemap: BasemapId;
   setBasemap: (basemap: BasemapId) => void;
+  /** Whether nearby farms are drawn as one ring when zoomed out. */
+  grouped: boolean;
+  setGrouped: (grouped: boolean) => void;
   open: Record<PanelName, boolean>;
   /** Side panels as they were before the screen became narrow, restored when it widens. */
   saved: Record<SidePanelName, boolean>;
@@ -26,6 +29,8 @@ export const useUiStore = create<UiState>((set) => ({
   narrow: startsNarrow,
   basemap: DEFAULT_BASEMAP,
   setBasemap: (basemap) => set({ basemap }),
+  grouped: true,
+  setGrouped: (grouped) => set({ grouped }),
   open: defaultOpen(startsNarrow),
   saved: { filters: true, insights: true },
   setNarrow: (narrow) =>

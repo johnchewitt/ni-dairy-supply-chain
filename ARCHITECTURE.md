@@ -89,6 +89,8 @@ Rule: map, KPI cards and charts all consume the SAME selectors. If two surfaces 
 - Farms are a **client-side FeatureLayer** built from the loaded array (`source:` graphics with attributes; `objectIdField: 'oid'`), NOT a GeoJSONLayer-by-URL — this keeps one source of truth (the validated store) and lets filters work offline.
 - Renderer: `UniqueValueRenderer` on `proc` with the token palette + `size` visual variable on `litres` (sqrt stops). TB view swaps in a `ClassBreaksRenderer` on `tb` (breaks: 9 / 11 / 13, one blue-cyan ramp). Renderer objects are built in `map/renderers/` from theme tokens.
 - Filters and isolate apply as a `FeatureFilter` on the layer view (fast, no layer rebuild). Scenario highlighting = a `FeatureEffect` (affected: full colour + slight bloom; others: desaturate/dim).
+- Grouping: `map/cluster.ts` sets `featureReduction` on the farm layer (pie chart of processors, farm count, summary popup). On by default, toggled by `uiStore.grouped`, and off automatically when zoomed in past 1:300,000. Stage 2 filters and Stage 4 highlighting must be checked with grouping on and off.
+- `map/hasWebGL2.ts` is asked before the map is made: without WebGL 2 ArcGIS neither draws nor reports an error, so the app says why instead.
 - Plant sites are a small GraphicsLayer with diamond SimpleMarkerSymbols + labels.
 - Popups via a `popupTemplate` built in `map/popups/` — formatted numbers, processor name, "(synthetic)" tag.
 - React → map: a single `useEffect` per concern subscribing to the store and applying filter/effect/renderer to refs. Map → React: pointer/click events push selection into `uiStore`. No ArcGIS objects in React state, ever.
@@ -119,7 +121,7 @@ No DOM, no ArcGIS imports — importable by tests, map effects and charts alike.
 
 ## Performance
 
-3,050 points is light for the SDK: no clustering needed; enable it only if a later phase exceeds ~50k. Manual chunk for `@arcgis`; lazy-load the insights charts; target: production bundle boots to interactive map < 4s on mid-range laptop, Lighthouse perf ≥ 80 (map apps won't hit 95 — don't chase it).
+3,050 points is light for the SDK, so grouping is there for legibility, not speed (see Grouping below). Manual chunk for `@arcgis`; lazy-load the insights charts; target: production bundle boots to interactive map < 4s on mid-range laptop, Lighthouse perf ≥ 80 (map apps won't hit 95 — don't chase it).
 
 ## Future seams (do not build now)
 

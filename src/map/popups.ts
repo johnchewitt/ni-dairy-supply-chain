@@ -3,17 +3,49 @@ import PopupTemplate from '@arcgis/core/PopupTemplate.js';
 import { formatCount, formatKm, formatLitres, formatPct } from '../data/format';
 import type { Processor } from '../data/schema';
 
-/** Builds popup content with textContent, so data values are never read as markup. */
+/** A two-column list built with textContent, so data values are never read as markup. */
+function details(rows: readonly [string, string][]) {
+  const list = document.createElement('dl');
+  // The popup renders inside a shadow root that app.css cannot reach, so the grid is set here.
+  list.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0';
+  for (const [term, value] of rows) {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dd.style.cssText = 'margin:0;font-weight:600';
+    dt.textContent = term;
+    dd.textContent = value;
+    list.append(dt, dd);
+  }
+  return list;
+}
+
+/** Summary of a group of farms: totals, then how many supply each processor. */
+export function clusterPopup(processors: readonly Processor[]) {
+  return new PopupTemplate({
+    title: ({ graphic }: { graphic: Graphic }) => {
+      const n = Number(graphic.attributes.farm_total);
+      return `${formatCount(n)} ${n === 1 ? 'farm' : 'farms'} (synthetic)`;
+    },
+    outFields: ['*'],
+    content: ({ graphic }: { graphic: Graphic }) => {
+      const a = graphic.attributes;
+      const byProcessor = processors
+        .map((p, i): [string, number] => [p.name, Number(a[`proc_${i}`] ?? 0)])
+        .filter(([, n]) => n > 0)
+        .sort((x, y) => y[1] - x[1])
+        .map(([name, n]): [string, string] => [name, `${formatCount(n)} ${n === 1 ? 'farm' : 'farms'}`]);
+      return details([['Herd', `${formatCount(a.herd_total)} cows`], ['Milk a year', formatLitres(a.litres_total)], ...byProcessor]);
+    },
+  });
+}
+
 export function farmPopup(processors: readonly Processor[]) {
   return new PopupTemplate({
     title: '{id} (synthetic)',
     outFields: ['*'],
     content: ({ graphic }: { graphic: Graphic }) => {
       const a = graphic.attributes;
-      const list = document.createElement('dl');
-      // The popup renders inside a shadow root that app.css cannot reach, so the grid is set here.
-      list.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0';
-      const rows: [string, string][] = [
+      return details([
         ['Processor', processors[a.proc]?.name ?? 'Unknown'],
         ['Collection site', a.plant === 'n/a' ? 'Not applicable' : a.plant],
         ['Council district', a.lgd],
@@ -22,16 +54,7 @@ export function farmPopup(processors: readonly Processor[]) {
         ['Milk a year', formatLitres(a.litres)],
         ['Distance to site', formatKm(a.km ?? null)],
         ['DVO TB incidence', formatPct(a.tb)],
-      ];
-      for (const [term, value] of rows) {
-        const dt = document.createElement('dt');
-        const dd = document.createElement('dd');
-        dd.style.cssText = 'margin:0;font-weight:600';
-        dt.textContent = term;
-        dd.textContent = value;
-        list.append(dt, dd);
-      }
-      return list;
+      ]);
     },
   });
 }

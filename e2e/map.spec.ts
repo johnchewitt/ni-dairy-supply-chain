@@ -1,3 +1,7 @@
+import type FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
+import type GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js';
+import type Point from '@arcgis/core/geometry/Point.js';
+import type FeatureLayerView from '@arcgis/core/views/layers/FeatureLayerView.js';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { collectErrors } from './errors';
@@ -168,5 +172,100 @@ test('side panels leave the map credits in view', async ({ page }) => {
       const box = (await page.locator(panel).boundingBox())!;
       expect(box.y + box.height, `${panel} at ${width}`).toBeLessThanOrEqual(credits.y);
     }
+  }
+});
+
+/** The groups on screen now, with where each one is on the page. */
+const groups = (page: Page) =>
+  page.evaluate(async () => {
+    const view = window.__demoView!;
+    const layer = view.map!.layers.find((l) => l.title === 'Dairy farms (synthetic)')!;
+    const layerView = (await view.whenLayerView(layer)) as unknown as FeatureLayerView;
+    const box = view.container!.getBoundingClientRect();
+    const sites = view.map!.layers.find((l) => l.title === 'Processor sites') as unknown as GraphicsLayer;
+    const sitePoints = sites.graphics.toArray().map((g) => view.toScreen(g.geometry as Point)!);
+    const { features } = await layerView.queryAggregates();
+    return features.map((f) => {
+      const at = view.toScreen(f.geometry as Point)!;
+      return {
+        farms: Number(f.attributes.farm_total),
+        x: box.x + at.x,
+        y: box.y + at.y,
+        clear: sitePoints.every((s) => Math.hypot(s.x - at.x, s.y - at.y) > 45),
+      };
+    });
+  });
+const total = (list: { farms: number }[]) => list.reduce((sum, g) => sum + g.farms, 0);
+const grouping = (page: Page) =>
+  page.evaluate(() => (window.__demoView!.map!.layers.find((l) => l.title === 'Dairy farms (synthetic)') as unknown as FeatureLayer).featureReduction?.type ?? 'none');
+
+/** Pixels the farm layer alone paints green or cyan. Groups that are counted but never drawn give none. */
+const painted = (page: Page) =>
+  page.evaluate(async () => {
+    const view = window.__demoView!;
+    const layer = view.map!.layers.find((l) => l.title === 'Dairy farms (synthetic)')!;
+    const { data } = await view.takeScreenshot({ layers: [layer] });
+    let count = 0;
+    for (let i = 0; i < data.data.length; i += 4) {
+      if (data.data[i]! < 100 && data.data[i + 1]! > 180 && data.data[i + 3]! > 200) count++;
+    }
+    return count;
+  });
+
+test('farms are grouped at the start, and every farm is in a group', async ({ page }) => {
+  const errors = collectErrors(page);
+  await open(page);
+  await expect(page.getByLabel('Group farms')).toBeChecked();
+  await expect.poll(async () => total(await groups(page))).toBe(3050);
+  expect((await groups(page)).length).toBeLessThan(150);
+  await expect.poll(() => painted(page)).toBeGreaterThan(5000);
+  await page.getByLabel('Group farms').uncheck();
+  await expect.poll(() => grouping(page)).toBe('none');
+  await page.getByLabel('Group farms').check();
+  await expect.poll(() => grouping(page)).toBe('cluster');
+  await expect.poll(async () => total(await groups(page))).toBe(3050);
+  expect(errors).toEqual([]);
+});
+
+test('clicking a group summarises its farms and says they are synthetic', async ({ page }) => {
+  const errors = collectErrors(page);
+  await open(page);
+  await page.getByTestId('show-map').click();
+  await expect.poll(async () => total(await groups(page))).toBe(3050);
+  const group = (await groups(page)).filter((g) => g.clear && g.farms > 1).sort((a, b) => b.farms - a.farms)[0]!;
+  const title = `${group.farms.toLocaleString('en-GB')} farms (synthetic)`;
+  await expect(async () => {
+    await page.mouse.click(group.x, group.y);
+    await expect(page.getByText(title).first()).toBeVisible({ timeout: 3000 });
+  }).toPass();
+  await expect(page.getByText('Lakeland Dairies').first()).toBeVisible();
+  await expect(page.getByText('Milk a year').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('says why when the browser cannot draw the map, instead of loading for ever', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: unknown) {
+      return type === 'webgl2' ? null : real.call(this, type, options);
+    } as typeof real;
+  });
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('WebGL 2');
+  await expect(page.locator('arcgis-map')).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+test('the map settings bar stays clear of the zoom buttons on narrow phones', async ({ page }) => {
+  await open(page, 390);
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(async () => {
+      const bar = (await page.locator('.basemap-picker').boundingBox())!;
+      const zoom = (await page.locator('arcgis-zoom').boundingBox())!;
+      expect(bar.x + bar.width).toBeLessThanOrEqual(zoom.x);
+    }).toPass({ timeout: 10_000 });
+    await expect(page.getByLabel('Basemap')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByLabel('Group farms')).toBeInViewport({ ratio: 1 });
   }
 });

@@ -83,9 +83,18 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .map-overlay .state { background: var(--glass); border: 1px solid var(--hairline); border-radius: 10px; pointer-events: auto; }
 .map-overlay:empty { display: none; }
 .basemap-picker { position: absolute; z-index: 1; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--hairline); border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.basemap-picker label { display: flex; align-items: center; gap: 8px; }
+.basemap-picker .group-toggle { gap: 6px; padding-left: 10px; border-left: 1px solid var(--hairline); color: var(--text-1); cursor: pointer; }
+.group-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--emerald-600); }
 .basemap-picker select { background: var(--bg-raised); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 6px; padding: 6px 8px; font: 600 12px var(--font-body); }
 .map-notice { position: absolute; z-index: 1; left: 50%; bottom: 80px; transform: translateX(-50%); width: max-content; max-width: 80%; margin: 0; padding: 8px 12px; background: var(--bg-raised); border: 1px solid var(--warn); border-radius: 8px; font-size: 12px; }
 @media (max-width: 899px) { .basemap-picker { left: 8px; transform: none; } .basemap-picker span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* Phones: the bar wraps onto a second line rather than run under the zoom buttons. */
+@media (max-width: 899px) {
+  .basemap-picker { flex-wrap: wrap; gap: 6px; max-width: calc(100% - 64px); padding: 6px 8px; }
+  .basemap-picker .group-toggle { padding-left: 2px; border-left: 0; min-height: 28px; }
+  .map-notice { bottom: 112px; }
+}
 /* Phones: the popup docks to the bottom, so the controls there step aside while it is open. */
 @media (max-width: 899px) { .map-root[data-popup='true'] :is(.basemap-picker, arcgis-zoom) { display: none; } }
 /* Tablets: the free strip is narrow, so the zoom buttons sit above the basemap picker. */

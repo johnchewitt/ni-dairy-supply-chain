@@ -18,6 +18,8 @@ Scaffold Vite + React 19 + TS strict; install and PIN @arcgis/core ~5.1, @arcgis
 
 **Stage 1 status (26 December 2026):** built, reviewed, and the six review faults fixed: map position reset, controls covering the phone popup, silent tile failures, margins not following resize, colliding site names, raw error text. Also fixed on retest: the side panels covered the top edge of the map credits. Site names appear from about 1:2,500,000 and need Esri's font server. Not yet verified: a real phone, Safari, a screen reader, `npm run test:e2e` with Playwright's own browser download, and a basemap that fails part-way through use (only the moment of choosing it is checked).
 
+**Grouping (added 26 December 2026):** farms are grouped at the start, each group a ring showing its processor mix and farm count; clicking one summarises it. A "Group farms" tick box turns it off, and zooming in past 1:300,000 ungroups. A browser without WebGL 2 is told why there is no map. Not yet verified on a real phone or graphics card.
+
 **Gate adds (basemaps):** each of the five renders with correct attribution; switching keeps the view and layers; points and labels are legible on all five.
 
 ## Stage 2 — KPIs + filters, wired state

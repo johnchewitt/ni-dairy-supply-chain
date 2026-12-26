@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { ErrorState, LoadingState } from '../components/common/States';
 import { useDataStore } from '../state/dataStore';
 import { BasemapPicker } from './BasemapPicker';
+import { hasWebGL2 } from './hasWebGL2';
 import type { MapElement } from './types';
 import { useBasemap } from './useBasemap';
 import { useMapLayers } from './useMapLayers';
@@ -22,8 +23,22 @@ const WEB_MERCATOR = SpatialReference.WebMercator;
 // The cast is needed because the type asks for read-only properties that the view fills in.
 const CONSTRAINTS = { lods: TileInfo.create({ spatialReference: WEB_MERCATOR }).lods } as MapElement['constraints'];
 
-/** The one map in the app. It is mounted once; React state flows into it through the hooks. */
+const NO_WEBGL = 'This browser cannot draw the map because 3D graphics (WebGL 2) is switched off or not supported. Turn on hardware acceleration, or try another browser or device.';
+
 export function MapContainer() {
+  const [supported] = useState(hasWebGL2);
+  if (supported) return <LiveMap />;
+  return (
+    <div className="map-root">
+      <div className="map-overlay">
+        <ErrorState title="Map unavailable" cause={NO_WEBGL} onRetry={() => window.location.reload()} />
+      </div>
+    </div>
+  );
+}
+
+/** The one map in the app. It is mounted once; React state flows into it through the hooks. */
+function LiveMap() {
   const ref = useRef<MapElement>(null);
   const [ready, setReady] = useState(false);
   const [failure, setFailure] = useState('');
