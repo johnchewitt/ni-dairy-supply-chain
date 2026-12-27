@@ -27,6 +27,25 @@ describe('shipped data', () => {
   });
 });
 
+/** Even-odd ray cast: true when the point is inside the ring. */
+function inside(ring: [number, number][], x: number, y: number) {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i]!;
+    const [xj, yj] = ring[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+
+describe('farm locations', () => {
+  it('keeps every farm on dry land, out of the sea and the large loughs', () => {
+    const { land, lakes } = JSON.parse(readFileSync('data-src/water_ni.json', 'utf8')) as Record<'land' | 'lakes', [number, number][][]>;
+    const wet = farms.filter((f) => !land.some((r) => inside(r, f.lon, f.lat)) || lakes.some((r) => inside(r, f.lon, f.lat)));
+    expect(wet.map((f) => f.id)).toEqual([]);
+  });
+});
+
 describe('formatters', () => {
   it('uses UK formats', () => {
     expect(formatLitres(2.8e9)).toBe('2.80bn litres');

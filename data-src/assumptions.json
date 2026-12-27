@@ -73,5 +73,6 @@
  "ni_tb_incidence_cited": 9.57,
  "gravity_lambda_km": 35.0,
  "flood_corridors": "illustrative only - replace with DfI Rivers flood maps",
+ "farm_locations": "kept on dry land: 250 m or more from the coast and large loughs (GSHHG shorelines); others found on water against the OpenStreetMap basemap also moved",
  "note": "ALL FARM RECORDS SYNTHETIC. Calibrated to DAERA June 2025 census and 2025 TIFF."
 }

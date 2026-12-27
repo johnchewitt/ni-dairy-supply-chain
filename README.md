@@ -27,6 +27,7 @@ A push to `main` builds the app and publishes it to GitHub Pages.
 - Farms: synthetic. Method and assumptions are in `DATA_SOURCES.md`.
 - Council boundaries: contains public sector information licensed under OSNI Open Data.
 - Calibration figures: published DAERA statistics.
+- Coastline and large loughs, used to keep farms on land: GSHHG (Wessel and Smith), LGPL.
 - Basemaps: Esri and OpenStreetMap contributors, credited on the map. Esri requires an ArcGIS account for published apps that use its services.
 
 Logo: add `src/assets/consultingwhere-logo.svg`; it replaces the text wordmark on the next build.

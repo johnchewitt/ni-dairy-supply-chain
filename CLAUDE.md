@@ -138,3 +138,5 @@ No peerDependency warnings from `npm ls`. npm 10 crashes adding dev dependencies
 | vitest | 4.1.12 |
 
 Dev dependencies beyond the stack table: eslint set (linting), globals (lint environment), @types/* (typings).
+
+Python packages used only by `scripts/keep-farms-on-land.py`, never by the app: numpy and shapely (geometry), basemap-data-hires (coastline and lake outlines).

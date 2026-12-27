@@ -15,7 +15,7 @@ Compact format: `{ cols, processors, floods, rows }` where `rows` is an array of
 | col | type | meaning |
 |---|---|---|
 | id | string | `SYNnnnn` synthetic identifier |
-| lat, lon | number | WGS84; placed inside real council-district polygons, NOT real holdings |
+| lat, lon | number | WGS84; placed on dry land inside real council-district polygons, NOT real holdings |
 | lgd | string | council district (11 LGDs, display names) |
 | dvo | string | nearest DAERA Divisional Veterinary Office area (10) |
 | herd | int | cows; lognormal, calibrated (see below) |
@@ -33,6 +33,14 @@ Processor → sites (name, lat, lon) + assumed volume share. Sites are real publ
 ### lgd_simplified.json
 
 11 council-district polygons, simplified to ~250m tolerance, WGS84. Source: OSNI Open Data boundaries via the UK-GeoJSON compilation. Used for the vector basemap context and spatial allocation; attribution: "Contains public sector information licensed under OSNI Open Data".
+
+### Keeping farms out of the water (added 27 December 2026)
+
+Council districts take in Lough Neagh, Lough Erne and some sea loughs, so points scattered across them could land in water. `scripts/keep-farms-on-land.py` moves those farms to dry land in the same district and recalculates DVO, TB rate, flood corridor, plant site and distance. Herd, litres and processor do not change.
+
+- Coastline and large loughs: GSHHG full resolution (Wessel and Smith), LGPL, via the `basemap-data-hires` Python package. The part around Northern Ireland is kept in `data-src/water_ni.json`, which a unit test checks every farm against.
+- That outline misses small loughs, reservoirs, wide rivers and some bays. Farms found on water by looking against the OpenStreetMap basemap are listed by id in the script and moved too. The unit test does not cover these, so repeat that look after regenerating the data.
+- Small streams and ponds are not checked.
 
 ### assumptions.json
 
@@ -64,4 +72,4 @@ Processor supplier locations and routes (data-sharing agreement); DAERA dairy re
 
 ## Regeneration
 
-The dataset is produced by `generate.py` (kept alongside the delivered data files; seed 42, re-runnable in seconds). To regenerate after changing an assumption: edit the constants at the top, run, copy outputs into /public/data/, update assumptions.json — and re-run the Vitest calibration test, which asserts the totals above against the shipped file.
+The dataset is produced by `generate.py` (kept alongside the delivered data files; seed 42, re-runnable in seconds). To regenerate after changing an assumption: edit the constants at the top, run, copy outputs into /public/data/ and data-src/, run `scripts/keep-farms-on-land.py` (its list of ids seen on water applies to the current output only), update assumptions.json — and re-run the Vitest calibration test, which asserts the totals above against the shipped file.
