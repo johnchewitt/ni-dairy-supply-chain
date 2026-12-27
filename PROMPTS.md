@@ -73,11 +73,11 @@ Before Prompt 0, put in the repo root: CLAUDE.md, ARCHITECTURE.md, DATA_SOURCES.
 
 ## Prompt 5 — TB view + timeline
 
-> Implement **Stage 5 only**. View switcher goes live: TB risk view swaps to the ClassBreaksRenderer (breaks 9/11/13, blue-cyan ramp from tokens) and swaps the legend, no layer rebuild; show the "other DVO values estimated" caveat from assumptions.json in the TB legend; TimelineBar becomes two stacked single-axis mini-charts (farm-gate price p/l, monthly production m litres) from a new static series file you create in public/data/ with values from DATA_SOURCES.md's source (label it clearly with its as-of date); About view renders assumptions.json and the provenance table — nothing hard-coded. Gate green.
+> Implement **Stage 5 only**. View switcher goes live: TB risk view swaps to the ClassBreaksRenderer (breaks 9/11/13, blue-cyan ramp from tokens) and swaps the legend, no layer rebuild; say in the TB legend that rates are vet-area figures, not farm results, with the period from assumptions.json; TimelineBar becomes two stacked single-axis mini-charts (farm-gate price p/l, monthly production m litres) from a new static series file you create in public/data/ with values from DATA_SOURCES.md's source (label it clearly with its as-of date); About view renders assumptions.json and the provenance table — nothing hard-coded. Gate green.
 
 ## Prompt 5-V — Verify TB view + timeline
 
-> Sceptical reviewer for Stage 5. Command gate. Switch views repeatedly — no flicker, no duplicate layers (inspect view.map.layers count), legend always matches the active renderer, and TB class colours match tokens; confirm the estimated-DVO caveat is visible and sourced from assumptions.json (change the file, reload, text changes); timeline tooltips formatted en-GB with units; About lists every key in assumptions.json. Accessibility spot-check: view switcher and timeline are keyboard operable. PASS/FAIL, evidence, ranked fixes.
+> Sceptical reviewer for Stage 5. Command gate. Switch views repeatedly — no flicker, no duplicate layers (inspect view.map.layers count), legend always matches the active renderer, and TB class colours match tokens; confirm the vet-area caveat and period are visible, with the period sourced from assumptions.json (change the file, reload, text changes); timeline tooltips formatted en-GB with units; About lists every key in assumptions.json. Accessibility spot-check: view switcher and timeline are keyboard operable. PASS/FAIL, evidence, ranked fixes.
 
 ---
 

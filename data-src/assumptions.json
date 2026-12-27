@@ -1,9 +1,9 @@
 {
  "targets": {
   "n_farms": 3050,
-  "total_cows": 330673,
+  "total_cows": 331835,
   "total_litres": 2800000000.0,
-  "avg_herd": 108,
+  "avg_herd": 109,
   "share_herds_over_100": 0.4
  },
  "lgd_weights_assumption": {
@@ -28,52 +28,52 @@
   "Aurivo": 0.04,
   "Other/direct": 0.03
  },
- "tb_period": "12 months to about March 2026",
+ "tb_period": "12 months to October 2026",
  "tb_incidence_by_dvo": {
   "Newtownards": {
-   "pct": 13.9,
+   "pct": 14.59,
    "status": "cited"
   },
   "Coleraine": {
-   "pct": 10.74,
+   "pct": 12.14,
    "status": "cited"
   },
   "Enniskillen": {
-   "pct": 11.4,
-   "status": "estimated"
+   "pct": 9.24,
+   "status": "cited"
   },
   "Armagh": {
-   "pct": 9.5,
-   "status": "estimated"
+   "pct": 10.13,
+   "status": "cited"
   },
   "Dungannon": {
-   "pct": 9.0,
-   "status": "estimated"
+   "pct": 7.17,
+   "status": "cited"
   },
   "Newry": {
-   "pct": 10.0,
-   "status": "estimated"
+   "pct": 11.26,
+   "status": "cited"
   },
   "Ballymena": {
-   "pct": 8.5,
-   "status": "estimated"
+   "pct": 8.35,
+   "status": "cited"
   },
   "Londonderry": {
-   "pct": 8.0,
-   "status": "estimated"
+   "pct": 7.96,
+   "status": "cited"
   },
   "Omagh": {
-   "pct": 8.5,
-   "status": "estimated"
+   "pct": 10.27,
+   "status": "cited"
   },
   "Mallusk": {
-   "pct": 8.0,
-   "status": "estimated"
+   "pct": 7.2,
+   "status": "cited"
   }
  },
- "ni_tb_incidence_cited": 9.57,
+ "ni_tb_incidence_cited": 10.01,
  "gravity_lambda_km": 35.0,
  "flood_corridors": "illustrative only - replace with DfI Rivers flood maps",
  "farm_locations": "kept on dry land: 250 m or more from the coast and large loughs (GSHHG shorelines); others found on water against the OpenStreetMap basemap also moved",
- "note": "ALL FARM RECORDS SYNTHETIC. Calibrated to DAERA June 2025 census and 2025 TIFF."
+ "note": "ALL FARM RECORDS SYNTHETIC. Calibrated to the DAERA June 2026 census (dairy cows), 2025 milk output and TB statistics to October 2026."
 }

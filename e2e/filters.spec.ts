@@ -9,6 +9,9 @@ type Row = [string, number, number, string, string, number, number, number, stri
 const rows = JSON.parse(readFileSync('public/data/farms.json', 'utf8')).rows as Row[];
 const count = (n: number) => n.toLocaleString('en-GB');
 const omagh = rows.filter((r) => r[8] === 'Omagh');
+type Site = { name: string; lat: number; lon: number };
+const omaghSite = (JSON.parse(readFileSync('public/data/processors.json', 'utf8')) as { sites: Site[] }[])
+  .flatMap((p) => p.sites).find((s) => s.name === 'Omagh')!;
 
 async function open(page: Page, width = 1440) {
   await page.setViewportSize({ width, height: 900 });
@@ -89,13 +92,13 @@ test('no matches: every surface says so and offers the way back', async ({ page 
 test('choosing a site on the map lists its farms, and a row goes to the farm', async ({ page }) => {
   const errors = collectErrors(page);
   await open(page);
-  const point = await page.evaluate(async () => {
+  const point = await page.evaluate(async ({ lon, lat }) => {
     const view = window.__demoView!;
-    await view.goTo({ center: [-7.297, 54.577], scale: 150_000 }, { animate: false });
+    await view.goTo({ center: [lon, lat], scale: 150_000 }, { animate: false });
     const screen = view.toScreen(view.center as Point)!;
     const box = view.container!.getBoundingClientRect();
     return { x: box.x + screen.x, y: box.y + screen.y };
-  });
+  }, omaghSite);
   await expect(async () => {
     await page.mouse.click(point.x, point.y);
     await expect(page.getByTestId('summary')).toContainText('Omagh', { timeout: 3000 });

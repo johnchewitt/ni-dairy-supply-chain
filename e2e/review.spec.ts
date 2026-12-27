@@ -7,10 +7,10 @@ const drawn = (page: Page) => expect(page.locator('arcgis-map')).toHaveAttribute
 const chooseDale = (page: Page) => page.getByRole('group', { name: 'Processor' }).getByText('Dale Farm').click();
 const ringed = (page: Page) => page.evaluate(() => window.__demoView!.map!.layers.filter((l) => l.title === 'Chosen site').length);
 
-test('a farm popup says whether its TB rate is published or our estimate', async ({ page }) => {
+test('a farm popup says its TB rate is a published figure', async ({ page }) => {
   await page.goto('/');
   await drawn(page);
-  for (const [dvo, words] of [['Newtownards', 'published figure'], ['Omagh', 'our estimate, not published']]) {
+  for (const [dvo, words] of [['Newtownards', 'published figure'], ['Omagh', 'published figure']]) {
     const farm = farms.find((r) => r[4] === dvo)!;
     await page.getByRole('button', { name: 'Clear all' }).click({ force: true }).catch(() => undefined);
     const processor = page.getByRole('group', { name: 'Processor' }).locator('calcite-label').nth(Number(farm[7]));
@@ -35,7 +35,7 @@ test('the sources note opens, separates invented from published, and closes with
   const dialog = page.getByRole('dialog', { name: 'Sources and method' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Invented for this demonstrator');
-  await expect(dialog).toContainText('Newtownards 13.90%');
+  await expect(dialog).toContainText('Newtownards 14.59%');
   await expect(dialog).toContainText('Crown copyright');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

@@ -13,8 +13,23 @@ const sum = (pick: (f: (typeof farms)[number]) => number) => farms.reduce((t, f)
 describe('shipped data', () => {
   it('matches the published calibration totals', () => {
     expect(farms).toHaveLength(3050);
-    expect(sum((f) => f.herd)).toBe(330673);
+    expect(sum((f) => f.herd)).toBe(331835);
     expect(Math.abs(sum((f) => f.litres) / 2.8e9 - 1)).toBeLessThan(0.005);
+  });
+
+  it('gives each farm the nearest site of its processor, and the distance to it', () => {
+    const processors = processorsSchema.parse(read('processors.json'));
+    const km = (f: { lat: number; lon: number }, s: { lat: number; lon: number }) => {
+      const rad = Math.PI / 180;
+      const a = Math.sin(((s.lat - f.lat) * rad) / 2) ** 2 + Math.cos(f.lat * rad) * Math.cos(s.lat * rad) * Math.sin(((s.lon - f.lon) * rad) / 2) ** 2;
+      return 2 * 6371 * Math.asin(Math.sqrt(a));
+    };
+    const wrong = farms.filter((f) => {
+      const [nearest] = [...processors[f.proc]!.sites].sort((a, b) => km(f, a) - km(f, b));
+      if (!nearest) return f.km !== null;
+      return f.plant !== nearest.name || Math.abs(km(f, nearest) - f.km!) > 0.051;
+    });
+    expect(wrong.map((f) => f.id)).toEqual([]);
   });
 
   it('has matching processors and district outlines', () => {
@@ -83,6 +98,6 @@ describe('TB figures', () => {
     const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}`, 'utf8')) as unknown;
     const { tb_incidence_by_dvo: tb } = assumptionsSchema.parse(read('assumptions.json'));
     expect(parseFarms(read('farms.json')).filter((f) => tb[f.dvo]?.pct !== f.tb)).toEqual([]);
-    expect(Object.keys(tb).filter((dvo) => tb[dvo]!.status === 'cited').sort()).toEqual(['Coleraine', 'Newtownards']);
+    expect(Object.values(tb).map((v) => v.status)).toEqual(Array(10).fill('cited'));
   });
 });

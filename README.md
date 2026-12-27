@@ -1,6 +1,6 @@
 # NI Dairy Supply Chain Demonstrator
 
-**Farm data is mocked up for this demonstrator.** Farms, herd sizes, milk volumes, TB rates and the links between farms and processors are invented or estimated. Processor names are real companies, but nothing here shows a real supply relationship.
+**Farm data is mocked up for this demonstrator.** Farms, herd sizes, milk volumes and the links between farms and processors are invented. TB rates are published averages for each vet area, not farm results. Processor names are real companies, but nothing here shows a real supply relationship.
 
 Live site: https://johnchewitt.github.io/ni-dairy-supply-chain/
 
@@ -26,7 +26,7 @@ A push to `main` builds the app and publishes it to GitHub Pages.
 
 - Farms: synthetic. Method and assumptions are in `DATA_SOURCES.md`.
 - Council boundaries: contains public sector information licensed under OSNI Open Data.
-- Calibration figures: published DAERA statistics.
+- Calibration figures: published DAERA statistics (June 2026 census, 2025 milk output, TB to October 2026).
 - Coastline and large loughs, used to keep farms on land: GSHHG (Wessel and Smith), LGPL.
 - Basemaps: Esri and OpenStreetMap contributors, credited on the map. Esri requires an ArcGIS account for published apps that use its services.
 

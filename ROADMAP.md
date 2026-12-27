@@ -42,7 +42,9 @@ filterStore + selectors; FilterPanel live (processor, LGD, herd band, DVO; Clear
 4. Accessibility and small screens: figures strip reachable by keyboard, error message no longer hidden behind the figures, legend and basemap bar no longer overlap at 320px or cover a popup, shorter figures on a phone held sideways.
 5. The mapping library loads after the page: first script down from 820 kB to 180 kB compressed. Total download to show the map is about the same.
 
-Still not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score, `npm run test:e2e` with Playwright's own browser download, and a basemap that fails part-way through use. Carry forward: recalibrate to the June 2026 census and newer TB figures, confirm the farm count and site positions against primary sources, and add the ConsultingWhere logo when supplied.
+Still not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score, `npm run test:e2e` with Playwright's own browser download, and a basemap that fails part-way through use. Carry forward: confirm the farm count and district split against the 2026 census data tables, and add the ConsultingWhere logo when supplied.
+
+**Data update before Stage 3 (27 December 2026).** Recalibrated to the June 2026 census (331,835 dairy cows) and DAERA TB rates to October 2026, now published for all ten vet areas. Six plant positions corrected by 1.6 to 6.2 km from public address listings (see DATA_SOURCES.md); positions are still approximate. The generator now lives in `scripts/`.
 
 ## Stage 3 — Insights panel + charts
 
@@ -58,7 +60,7 @@ ECharts theme from tokens; `useEChart` hook; processor share bars + herd histogr
 
 ## Stage 5 — TB risk view + timeline
 
-View switcher live: TB ClassBreaksRenderer (breaks 9/11/13) + its legend, with estimated-DVO caveat shown; TimelineBar becomes a real chart fed by a static monthly price/production series file (two stacked single-axis mini-charts, brushing optional); About view rendering assumptions.json; Data view (the rail's Data item) showing data provenance.
+View switcher live: TB ClassBreaksRenderer (breaks 9/11/13) + its legend, with a note that rates are vet-area figures, not farm results; TimelineBar becomes a real chart fed by a static monthly price/production series file (two stacked single-axis mini-charts, brushing optional); About view rendering assumptions.json; Data view (the rail's Data item) showing data provenance.
 
 **Gate adds:** switching views swaps renderer + legend with no layer rebuild flicker; timeline tooltips formatted (p/l, m litres); About lists every assumption from the file, not hard-coded.
 

@@ -38,12 +38,11 @@ SEEN_ON_WATER = {
 }
 
 # The same rules the generator used for everything that follows from a farm's location.
-DVOS = {
-    "Newtownards": (54.592, -5.691, 13.90), "Coleraine": (55.132, -6.664, 10.74),
-    "Enniskillen": (54.344, -7.631, 11.40), "Armagh": (54.350, -6.653, 9.50),
-    "Dungannon": (54.508, -6.767, 9.00), "Newry": (54.175, -6.340, 10.00),
-    "Ballymena": (54.865, -6.280, 8.50), "Londonderry": (54.997, -7.309, 8.00),
-    "Omagh": (54.598, -7.300, 8.50), "Mallusk": (54.672, -5.983, 8.00),
+DVO_OFFICES = {
+    "Newtownards": (54.592, -5.691), "Coleraine": (55.132, -6.664), "Enniskillen": (54.344, -7.631),
+    "Armagh": (54.350, -6.653), "Dungannon": (54.508, -6.767), "Newry": (54.175, -6.340),
+    "Ballymena": (54.865, -6.280), "Londonderry": (54.997, -7.309), "Omagh": (54.598, -7.300),
+    "Mallusk": (54.672, -5.983),
 }
 FLOOD_CORRIDORS = {
     "Foyle/Mourne (A5 corridor)": [(54.99, -7.32), (54.60, -7.30), (54.45, -7.30)],
@@ -114,6 +113,7 @@ def main():
     dataset = json.loads(Path("public/data/farms.json").read_text())
     col = {name: i for i, name in enumerate(dataset["cols"])}
     text = Path("public/data/farms.json").read_text()
+    tb_by_dvo = json.loads(Path("public/data/assumptions.json").read_text())["tb_incidence_by_dvo"]
     moved = {}
     for row in dataset["rows"]:
         lat, lon = row[col["lat"]], row[col["lon"]]
@@ -129,7 +129,8 @@ def main():
             lat, lon = round(y / KY, 5), round(x / KX, 5)
             if area.contains(Point(lon * KX, lat * KY)):
                 break
-        dvo, (_, _, tb) = min(DVOS.items(), key=lambda kv: haversine(lat, lon, kv[1][0], kv[1][1]))
+        dvo = min(DVO_OFFICES, key=lambda name: haversine(lat, lon, *DVO_OFFICES[name]))
+        tb = tb_by_dvo[dvo]["pct"]
         row[col["lat"]], row[col["lon"]], row[col["dvo"]], row[col["tb"]] = lat, lon, dvo, tb
         flood = flood_corridor(lat, lon)
         row[col["flood"]] = dataset["floods"].index(flood)

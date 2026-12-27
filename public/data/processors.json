@@ -5,13 +5,13 @@
   "sites": [
    {
     "name": "Artigarvan",
-    "lat": 54.87,
-    "lon": -7.4
+    "lat": 54.856,
+    "lon": -7.407
    },
    {
     "name": "Newtownards",
-    "lat": 54.592,
-    "lon": -5.7
+    "lat": 54.597,
+    "lon": -5.723
    }
   ]
  },
@@ -21,13 +21,13 @@
   "sites": [
    {
     "name": "Pennybridge, Ballymena",
-    "lat": 54.845,
-    "lon": -6.285
+    "lat": 54.851,
+    "lon": -6.26
    },
    {
     "name": "Dunmanbridge, Cookstown",
-    "lat": 54.63,
-    "lon": -6.8
+    "lat": 54.662,
+    "lon": -6.722
    }
   ]
  },
@@ -37,8 +37,8 @@
   "sites": [
    {
     "name": "Omagh",
-    "lat": 54.577,
-    "lon": -7.297
+    "lat": 54.615,
+    "lon": -7.311
    }
   ]
  },
@@ -59,8 +59,8 @@
   "sites": [
    {
     "name": "Magheralin",
-    "lat": 54.419,
-    "lon": -6.272
+    "lat": 54.463,
+    "lon": -6.248
    }
   ]
  },

@@ -52,20 +52,33 @@ Machine-readable log of every assumption: LGD weights, processor shares, gravity
 
 | Target | Value | Source |
 |---|---|---|
-| Dairy cows (June 2025) | 330,673 | DAERA/NISRA Agricultural Census 2025 — https://www.daera-ni.gov.uk/articles/agricultural-census-northern-ireland |
-| Dairy farms | ~3,050; mean herd 108; ~40% of herds >100 | census reporting (Irish Farmers Journal from DAERA census) |
-| Raw milk 2025 | 2.80bn litres | DAERA agricultural incomes (TIFF) 2025 release |
-| NI TB annual herd incidence | 9.57% (12 months to about March 2026; the page does not state the window); Newtownards 13.90%, Coleraine 10.74% published; the other 8 DVOs are **our estimates** | DAERA figures as reported by the Irish Farmers Journal, 6 May 2026 — https://www.farmersjournal.ie/more/northern-ireland/ni-tb-rates-continue-on-a-downward-trend-914531 |
+| Dairy cows (June 2026) | 331,835 | DAERA June Agricultural Census 2026 — https://www.daera-ni.gov.uk/news/results-june-agricultural-census-2026 |
+| Dairy farms | ~3,050; ~40% of herds >100; mean herd 109 follows from cows ÷ farms | 2025 census as reported by the Irish Farmers Journal (not confirmed) |
+| Raw milk 2025 | 2.80bn litres | DAERA agricultural incomes 2025 — https://www.daera-ni.gov.uk/news/northern-ireland-agricultural-incomes-2025 |
+| TB annual herd incidence, 12 months to October 2026 | NI 10.01%; Armagh 10.13, Ballymena 8.35, Coleraine 12.14, Dungannon 7.17, Enniskillen 9.24, Londonderry/Strabane 7.96, Mallusk 7.20, Newry 11.26, Newtownards 14.59, Omagh 10.27 | DAERA tuberculosis disease statistics, October 2026 — https://www.daera-ni.gov.uk/sites/default/files/2026-12/Tuberculosis%20-%20monthly%20statistics%20-%20October%202026.pdf |
 | Monthly price/production series (timeline, later stage) | e.g. Apr 2026: 33.45 p/l, 265.85m litres | DAERA milk price & production statistics — https://www.daera-ni.gov.uk/articles/milk-price-quality-and-production-statistics |
 
 ### Checked on 27 December 2026
 
-- 330,673 dairy cows (June 2025 census): confirmed at https://www.daera-ni.gov.uk/news/results-june-agricultural-census-2025. The June 2026 census reports 331,835 and is **not yet applied**.
-- 2.8bn litres in 2025: confirmed at https://www.daera-ni.gov.uk/news/northern-ireland-agricultural-incomes-2025.
-- Farm count, mean herd and share of herds over 100: **not confirmed** against a DAERA table. The Ulster Farmers' Union quotes the 2024 census as 3,133 farms, mean 104.
-- TB: newer figures to June 2026 (NI 9.51%, Newtownards 13.52%, Coleraine 11.16%) are **not yet applied**.
-- Shipped file: 330,673 cows, 2,799,999,989 litres, mean herd 108.4, 39.3% over 100 cows. 256 farms sit at the generator's 30-cow floor, so the small end of the herd distribution is artificial.
-- Processor site positions are approximate, typed by hand and not surveyed.
+- 331,835 dairy cows and 2.8bn litres in 2025: confirmed on the DAERA pages above.
+- TB: all ten vet-area rates and the NI rate are published figures. In each, new reactor herds ÷ herds tested gives the stated rate, and the areas add up to the NI counts (2,123 of 21,205 herds).
+- Farm count, share of herds over 100 and the district split: **not confirmed**. They are in the 2026 census data tables (Tables 5.5 and 6.6 of the spreadsheet), which DAERA's site does not allow automated tools to fetch. Download it by hand from https://www.daera-ni.gov.uk/publications/agricultural-census-northern-ireland-2026. The Ulster Farmers' Union quotes the 2024 census as 3,133 farms, mean 104.
+- Shipped file: 331,835 cows, 2,799,999,985 litres, mean herd 108.8, 39.6% over 100 cows. 254 farms sit at the generator's 30-cow floor, so the small end of the herd distribution is artificial.
+
+## Processor site positions
+
+Checked on 27 December 2026. Rounded to three decimal places; none is surveyed.
+
+| Site | Lat, lon | Address | Position from | Moved |
+|---|---|---|---|---|
+| Lakeland, Newtownards | 54.597, -5.723 | 46 Belfast Road BT23 4TU | Food Standards Agency hygiene rating record 1377763 (Open Government Licence) | 1.6 km |
+| Lakeland, Artigarvan | 54.856, -7.407 | 47 Berryhill Road BT82 0HN | postcode listing (zestate.co.uk) | 1.6 km |
+| Dale Farm, Pennybridge | 54.851, -6.260 | Pennybridge Industrial Estate BT42 3HB | postcode and business listings | 1.7 km |
+| Dale Farm, Dunmanbridge | 54.662, -6.722 | 141 Moneymore Road BT80 9UU | business directory listings | 6.2 km |
+| Strathroy, Omagh | 54.615, -7.311 | 41 Strathroy Road BT79 7JD | business directory listing, near postcode listing | 4.3 km |
+| Leprino, Magheralin | 54.463, -6.248 | 35 Steps Road BT67 0QY | postcode listing (doogal.co.uk) | 5.1 km |
+
+The two cross-border points (Tirlán 54.210, -6.900; Aurivo 54.780, -7.550) are not real sites. Postcode listings for Northern Ireland derive from data with licence limits on commercial use; before a funded or commercial release, confirm positions with the processors or against Pointer. Moving the sites changed the modelled processor for 71 farms and the nearest plant for 104.
 
 ## Assumptions awaiting replacement (flag in UI as "modelled")
 
@@ -75,7 +88,7 @@ Machine-readable log of every assumption: LGD weights, processor shares, gravity
 | Processor volume shares (Lakeland 42, Dale Farm 30, Strathroy 10, Tirlán 6, Leprino 5, Aurivo 4, Other 3) | Purchaser returns / processor data under agreement |
 | Farm→processor assignment (gravity model) | Real supplier lists from participating processors |
 | Flood corridors (3 illustrative polylines) | DfI Rivers flood maps |
-| DVO TB values other than Newtownards & Coleraine | DAERA TB statistics tables |
+| Farm TB area (nearest approximate office point) | DAERA Divisional Veterinary Office boundaries |
 
 ## Later-phase sources (not in this repo)
 
@@ -83,4 +96,4 @@ Processor supplier locations and routes (data-sharing agreement); DAERA dairy re
 
 ## Regeneration
 
-The dataset is produced by `generate.py` (kept alongside the delivered data files; seed 42, re-runnable in seconds). To regenerate after changing an assumption: edit the constants at the top, run, copy outputs into /public/data/ and data-src/, run `scripts/keep-farms-on-land.py` (its list of ids seen on water applies to the current output only), update assumptions.json — and re-run the Vitest calibration test, which asserts the totals above against the shipped file.
+`scripts/generate-farms.py` (seed 42) builds the dataset, processors and assumptions files. It needs the fuller district outline from https://github.com/martinjc/UK-GeoJSON (`json/administrative/ni/lgd.json`). Run it, then `scripts/keep-farms-on-land.py`; the commands are at the top of the script. The list of ids seen on water holds only while farm positions are unchanged (same seed, farm count and district split), so repeat that visual check after changing any of those. Then run the unit tests, which assert the totals above, each farm's TB rate and each farm's nearest site.
