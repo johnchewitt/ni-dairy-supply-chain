@@ -8,7 +8,7 @@ import type { Dataset } from '../data/loadFarms';
 import { farmPopup } from './popups';
 import { seriesColour, token } from './theme';
 
-function farmsLayer({ farms, processors }: Dataset) {
+function farmsLayer({ farms, processors, assumptions }: Dataset) {
   const symbol = (i: number) => ({ type: 'simple-marker' as const, color: seriesColour(i), size: 4, outline: { color: token('--halo'), width: 0.8 } });
   const text = (name: string) => ({ name, type: 'string' as const });
   const num = (name: string, type: 'integer' | 'double' = 'integer') => ({ name, type });
@@ -26,7 +26,7 @@ function farmsLayer({ farms, processors }: Dataset) {
       uniqueValueInfos: processors.map((p, i) => ({ value: i, label: p.name, symbol: symbol(i) })),
       visualVariables: [{ type: 'size', field: 'litres', stops: [{ value: 100000, size: 3 }, { value: 1000000, size: 5 }, { value: 4000000, size: 10 }] }],
     },
-    popupTemplate: farmPopup(processors),
+    popupTemplate: farmPopup(processors, assumptions),
   });
 }
 

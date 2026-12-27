@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatKm, formatLitres } from './format';
 import { loadDataset, parseFarms } from './loadFarms';
+import { assumptionsSchema } from './schema';
 import { districtsSchema, processorsSchema } from './schema';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}`, 'utf8'));
@@ -74,5 +75,14 @@ describe('load failures', () => {
   it('does not show parser output for a damaged file', async () => {
     respond(() => Promise.resolve(new Response('{"rows": 1}')));
     await expect(loadDataset()).rejects.toThrow('damaged or in an unexpected format');
+  });
+});
+
+describe('TB figures', () => {
+  it('give every farm the rate declared for its DVO area, and say whether it is published', () => {
+    const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}`, 'utf8')) as unknown;
+    const { tb_incidence_by_dvo: tb } = assumptionsSchema.parse(read('assumptions.json'));
+    expect(parseFarms(read('farms.json')).filter((f) => tb[f.dvo]?.pct !== f.tb)).toEqual([]);
+    expect(Object.keys(tb).filter((dvo) => tb[dvo]!.status === 'cited').sort()).toEqual(['Coleraine', 'Newtownards']);
   });
 });

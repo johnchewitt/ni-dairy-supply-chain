@@ -1,10 +1,10 @@
-import { districtsSchema, farmsFileSchema, processorsSchema, type Districts, type Processor } from './schema';
+import { assumptionsSchema, districtsSchema, farmsFileSchema, processorsSchema, type Assumptions, type Districts, type Processor } from './schema';
 
 export interface Farm {
   id: string; lat: number; lon: number; lgd: string; dvo: string; herd: number;
   litres: number; proc: number; plant: string; km: number | null; tb: number; flood: number;
 }
-export interface Dataset { farms: readonly Farm[]; processors: readonly Processor[]; districts: Districts }
+export interface Dataset { farms: readonly Farm[]; processors: readonly Processor[]; districts: Districts; assumptions: Assumptions }
 
 export function parseFarms(json: unknown): Farm[] {
   const file = farmsFileSchema.parse(json);
@@ -29,16 +29,18 @@ async function fetchJson(name: string): Promise<unknown> {
 }
 
 export async function loadDataset(): Promise<Dataset> {
-  const [farms, processors, districts] = await Promise.all([
+  const [farms, processors, districts, assumptions] = await Promise.all([
     fetchJson('farms.json'),
     fetchJson('processors.json'),
     fetchJson('lgd_simplified.json'),
+    fetchJson('assumptions.json'),
   ]);
   try {
     return Object.freeze({
       farms: Object.freeze(parseFarms(farms)),
       processors: processorsSchema.parse(processors),
       districts: districtsSchema.parse(districts),
+      assumptions: assumptionsSchema.parse(assumptions),
     });
   } catch (cause) {
     throw new Error(BAD_FILE, { cause });

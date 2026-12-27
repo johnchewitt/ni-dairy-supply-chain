@@ -2,9 +2,8 @@ import Extent from '@arcgis/core/geometry/Extent.js';
 import { useEffect, useRef, type RefObject } from 'react';
 import { useMediaQuery } from '../app/useMediaQuery';
 import { useUiStore } from '../state/uiStore';
+import { NORTHERN_IRELAND } from './extent';
 import type { MapElement } from './types';
-
-const NORTHERN_IRELAND = { xmin: -8.2, ymin: 54.0, xmax: -5.4, ymax: 55.3, spatialReference: { wkid: 4326 } };
 
 /** Keeps Northern Ireland framed in the space the floating panels leave free. */
 export function useViewPadding(ref: RefObject<MapElement | null>, ready: boolean) {
@@ -21,8 +20,8 @@ export function useViewPadding(ref: RefObject<MapElement | null>, ready: boolean
       padding: { top: wide || narrow ? 100 : 170, // On wide screens the legend stands open, so the map is framed clear of it.
       left: side(open.filters, wide ? 324 : 264) + (wide && !narrow ? 160 : 0), right: side(open.insights, wide ? 364 : 284), bottom: 20 },
     });
-    // Keeps the zoom buttons clear of the right-hand panel.
-    ref.current?.querySelector<HTMLElement>('arcgis-zoom')?.style.setProperty('margin-right', `${side(open.insights, wide ? 364 : 284)}px`);
+    // Keeps the map buttons clear of the right-hand panel.
+    ref.current?.querySelector<HTMLElement>('.map-tools')?.style.setProperty('margin-right', `${side(open.insights, wide ? 364 : 284)}px`);
     if (!framed.current) {
       framed.current = true;
       // The first framing can be interrupted by a resize, which is harmless.

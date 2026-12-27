@@ -32,7 +32,9 @@ Processor → sites (name, lat, lon) + assumed volume share. Sites are real publ
 
 ### lgd_simplified.json
 
-11 council-district polygons, simplified to ~250m tolerance, WGS84. Source: OSNI Open Data boundaries via the UK-GeoJSON compilation. Used for the vector basemap context and spatial allocation; attribution: "Contains public sector information licensed under OSNI Open Data".
+11 council-district polygons, simplified to ~250m tolerance, WGS84. Source: OSNI/LPS boundaries via the UK-GeoJSON compilation (https://github.com/martinjc/UK-GeoJSON). Used for the outlines and spatial allocation. The compilation's licence requires this statement to be kept, and the app shows it under Sources: "Contains Ordnance Survey, Office for National Statistics, National Records Scotland and LPS data © Crown copyright and database right 2016", Open Government Licence v3.0.
+
+Known fit: farms were allocated with the compilation's fuller outline and moved off water using this simplified one. Tested on 27 December 2026, 9 farms lie up to 87 m outside their district on the simplified outline, and 2 lie up to 29 m outside on the fuller one.
 
 ### Keeping farms out of the water (added 27 December 2026)
 
@@ -44,7 +46,7 @@ Council districts take in Lough Neagh, Lough Erne and some sea loughs, so points
 
 ### assumptions.json
 
-Machine-readable log of every assumption: LGD weights, processor shares, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat. The About view renders this file — the app never hard-codes an assumption the file doesn't declare.
+Machine-readable log of every assumption: LGD weights, processor shares, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat. The farm popup and the Sources note read `tb_period` and `tb_incidence_by_dvo` (`pct`, `status`: `cited` or `estimated`) from it, so each TB rate is labelled as a published figure or our estimate. A unit test checks every farm's `tb` against it. The Stage 5 About view will render the whole file. The totals quoted in the Sources note are typed into `SourceNote.tsx`; change them there when recalibrating.
 
 ## Calibration targets (published, December 2026)
 
@@ -53,8 +55,17 @@ Machine-readable log of every assumption: LGD weights, processor shares, gravity
 | Dairy cows (June 2025) | 330,673 | DAERA/NISRA Agricultural Census 2025 — https://www.daera-ni.gov.uk/articles/agricultural-census-northern-ireland |
 | Dairy farms | ~3,050; mean herd 108; ~40% of herds >100 | census reporting (Irish Farmers Journal from DAERA census) |
 | Raw milk 2025 | 2.80bn litres | DAERA agricultural incomes (TIFF) 2025 release |
-| NI TB annual herd incidence | 9.57% (12m, late 2025); Newtownards 13.90%, Coleraine 10.74% published; other DVOs **estimated** | DAERA TB monthly statistics — https://www.daera-ni.gov.uk/publications/tuberculosis-disease-statistics-northern-ireland-2026 |
+| NI TB annual herd incidence | 9.57% (12 months to about March 2026; the page does not state the window); Newtownards 13.90%, Coleraine 10.74% published; the other 8 DVOs are **our estimates** | DAERA figures as reported by the Irish Farmers Journal, 6 May 2026 — https://www.farmersjournal.ie/more/northern-ireland/ni-tb-rates-continue-on-a-downward-trend-914531 |
 | Monthly price/production series (timeline, later stage) | e.g. Apr 2026: 33.45 p/l, 265.85m litres | DAERA milk price & production statistics — https://www.daera-ni.gov.uk/articles/milk-price-quality-and-production-statistics |
+
+### Checked on 27 December 2026
+
+- 330,673 dairy cows (June 2025 census): confirmed at https://www.daera-ni.gov.uk/news/results-june-agricultural-census-2025. The June 2026 census reports 331,835 and is **not yet applied**.
+- 2.8bn litres in 2025: confirmed at https://www.daera-ni.gov.uk/news/northern-ireland-agricultural-incomes-2025.
+- Farm count, mean herd and share of herds over 100: **not confirmed** against a DAERA table. The Ulster Farmers' Union quotes the 2024 census as 3,133 farms, mean 104.
+- TB: newer figures to June 2026 (NI 9.51%, Newtownards 13.52%, Coleraine 11.16%) are **not yet applied**.
+- Shipped file: 330,673 cows, 2,799,999,989 litres, mean herd 108.4, 39.3% over 100 cows. 256 farms sit at the generator's 30-cow floor, so the small end of the herd distribution is artificial.
+- Processor site positions are approximate, typed by hand and not surveyed.
 
 ## Assumptions awaiting replacement (flag in UI as "modelled")
 

@@ -1,7 +1,7 @@
 import type Graphic from '@arcgis/core/Graphic.js';
 import PopupTemplate from '@arcgis/core/PopupTemplate.js';
 import { formatCount, formatKm, formatLitres, formatPct } from '../data/format';
-import type { Processor } from '../data/schema';
+import type { Assumptions, Processor } from '../data/schema';
 
 /** A two-column list built with textContent, so data values are never read as markup. */
 function details(rows: readonly [string, string][]) {
@@ -39,7 +39,12 @@ export function clusterPopup(processors: readonly Processor[]) {
   });
 }
 
-export function farmPopup(processors: readonly Processor[]) {
+/** Says whether a TB rate is a published figure or our own stand-in for one. */
+export function tbFigure(pct: number, dvo: string, { tb_incidence_by_dvo }: Assumptions) {
+  return `${formatPct(pct)} (${tb_incidence_by_dvo[dvo]?.status === 'cited' ? 'published figure' : 'our estimate, not published'})`;
+}
+
+export function farmPopup(processors: readonly Processor[], assumptions: Assumptions) {
   return new PopupTemplate({
     title: '{id} (synthetic)',
     outFields: ['*'],
@@ -53,7 +58,7 @@ export function farmPopup(processors: readonly Processor[]) {
         ['Herd', `${formatCount(a.herd)} cows`],
         ['Milk a year', formatLitres(a.litres)],
         ['Distance to site', formatKm(a.km ?? null)],
-        ['DVO TB incidence', formatPct(a.tb)],
+        ['DVO TB incidence', tbFigure(a.tb, a.dvo, assumptions)],
       ]);
     },
   });

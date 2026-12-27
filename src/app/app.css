@@ -9,6 +9,18 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .caveat { grid-column: 1 / -1; margin: 0; padding: 6px 16px; background: var(--bg-surface); border-bottom: 1px solid var(--hairline); font-size: 12px; line-height: 1.4; color: var(--text-1); }
 .caveat strong { color: var(--warn); font-weight: 600; }
 .caveat span { color: var(--text-2); }
+.link-button { min-height: 24px; padding: 0 4px; background: none; border: 0; color: var(--cyan-200); font: 600 inherit; font-family: var(--font-body); text-decoration: underline; cursor: pointer; }
+.sources { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px 20px; background: var(--bg-surface); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 10px; font-size: 13px; line-height: 1.5; }
+.sources::backdrop { background: color-mix(in srgb, var(--bg-app) 75%, transparent); }
+.sources h2 { font-size: 16px; }
+.sources h3 { font-size: 13px; margin-top: 14px; color: var(--cyan-200); }
+.sources :is(p, ul) { margin: 6px 0 0; }
+.sources ul { padding-left: 18px; }
+.sources a { color: var(--cyan-400); overflow-wrap: anywhere; }
+.sources__close { margin-top: 14px; padding: 8px 16px; background: var(--emerald-deep); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 6px; font: 600 13px var(--font-body); cursor: pointer; }
+.map-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.map-home { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; background: var(--bg-raised); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 4px; cursor: pointer; }
+.map-home:hover { color: var(--cyan-400); }
 .header { position: relative; z-index: 10; grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: linear-gradient(90deg, var(--bg-surface), var(--bg-raised)); border-bottom: 1px solid var(--hairline); min-width: 0; }
 .header h1 { font-size: 16px; font-weight: 600; padding-left: 14px; border-left: 1px solid var(--hairline); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -82,6 +94,8 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .map-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .map-overlay .state { background: var(--glass); border: 1px solid var(--hairline); border-radius: 10px; pointer-events: auto; }
 .map-overlay:empty { display: none; }
+/* If the map code itself fails, its message stands mid-map, clear of the figures. */
+.map-region > .state { height: 100%; justify-content: center; }
 .basemap-picker { position: absolute; z-index: 1; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--hairline); border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 .basemap-picker label { display: flex; align-items: center; gap: 8px; }
 .basemap-picker .group-toggle { gap: 6px; padding-left: 10px; border-left: 1px solid var(--hairline); color: var(--text-1); cursor: pointer; }
@@ -95,10 +109,12 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
   .basemap-picker .group-toggle { padding-left: 2px; border-left: 0; min-height: 28px; }
   .map-notice { bottom: 112px; }
 }
+/* The basemap bar sits where a popup's last rows fall, so it steps aside at every width. */
+.map-root[data-popup='true'] .basemap-picker { visibility: hidden; }
 /* Phones: the popup docks to the bottom, so the controls there step aside while it is open. */
-@media (max-width: 899px) { .map-root[data-popup='true'] :is(.basemap-picker, arcgis-zoom) { display: none; } }
+@media (max-width: 899px) { .map-root[data-popup='true'] :is(.basemap-picker, .map-tools) { display: none; } }
 /* Tablets: the free strip is narrow, so the zoom buttons sit above the basemap picker. */
-@media (min-width: 900px) and (max-width: 1199px) { .map-root arcgis-zoom { margin-bottom: 52px; } }
+@media (min-width: 900px) and (max-width: 1199px) { .map-root .map-tools { margin-bottom: 52px; } }
 
 /* Stage 2: filters, figures, legend and supplier list. */
 .panel > * { flex-shrink: 0; }
@@ -106,6 +122,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .filters calcite-label { --calcite-label-margin-bottom: 0; padding: 4px 0; cursor: pointer; }
 .group summary, .legend summary { cursor: pointer; font-weight: 600; }
 .group summary { padding: 4px 0; }
+.legend summary { min-height: 24px; line-height: 24px; }
 .group__count { margin-left: 8px; font-size: 11px; color: var(--cyan-400); }
 .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; }
 .field :is(input, select) { width: 100%; background: var(--bg-raised); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 6px; padding: 8px; font: 400 13px var(--font-body); }
@@ -137,4 +154,15 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
   .kpi strong { font-size: 18px; }
   .legend { margin: auto auto 80px 8px; }
   .stage:has(.map-root[data-popup='true']) .legend { display: none; }
+}
+/* Narrowest phones: the basemap bar is two lines high, so the legend sits above it. */
+@media (max-width: 379px) { .legend { margin-bottom: 112px; } }
+/* Phones on their side: shorter figures and timeline leave the map room. */
+@media (max-height: 500px) {
+  .kpis { margin: 6px 0; }
+  .kpi { padding: 4px 10px; }
+  .kpi strong { margin-top: 0; font-size: 16px; }
+  .kpi small { display: none; }
+  .timeline { height: 40px; padding: 4px 16px; }
+  .timeline__track { height: 6px; margin-top: 4px; }
 }

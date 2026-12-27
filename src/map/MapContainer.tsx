@@ -7,11 +7,13 @@ import { ErrorState, LoadingState } from '../components/common/States';
 import { useDataStore } from '../state/dataStore';
 import { BasemapPicker } from './BasemapPicker';
 import { hasWebGL2 } from './hasWebGL2';
+import { HomeButton } from './HomeButton';
 import type { MapElement } from './types';
 import { useBasemap } from './useBasemap';
 import { useFarmSelection } from './useFarmSelection';
 import { useMapLayers } from './useMapLayers';
 import { usePopupOpen } from './usePopupOpen';
+import { useSiteHighlight } from './useSiteHighlight';
 import { useViewPadding } from './useViewPadding';
 
 // The starting view is defined once, outside the component. A new array on each render would
@@ -47,6 +49,7 @@ function LiveMap() {
   useViewPadding(ref, ready);
   const drawing = useMapLayers(ref, ready, data);
   useFarmSelection(ref, ready && drawing === 'drawn');
+  useSiteHighlight(ref, ready && drawing === 'drawn');
   const notice = useBasemap(ref, ready);
   const popupOpen = usePopupOpen(ref, ready);
 
@@ -65,7 +68,10 @@ function LiveMap() {
         }}
         onarcgisViewReadyError={() => setFailure('The map could not start. Check the connection and that this browser supports WebGL 2.')}
       >
-        <arcgis-zoom slot="bottom-right" />
+        <div slot="bottom-right" className="map-tools">
+          <HomeButton map={ref} />
+          <arcgis-zoom />
+        </div>
       </arcgis-map>
       <BasemapPicker />
       {notice && <p className="map-notice" role="status">{notice}</p>}

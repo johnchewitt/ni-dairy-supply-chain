@@ -43,5 +43,11 @@ export const districtsSchema = z.object({
   ),
 });
 
+export const assumptionsSchema = z.object({
+  tb_period: z.string(),
+  tb_incidence_by_dvo: z.record(z.string(), z.object({ pct: z.number(), status: z.enum(['cited', 'estimated']) })),
+});
+
+export type Assumptions = z.infer<typeof assumptionsSchema>;
 export type Processor = z.infer<typeof processorsSchema>[number];
 export type Districts = z.infer<typeof districtsSchema>;

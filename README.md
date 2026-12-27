@@ -4,7 +4,7 @@
 
 Live site: https://johnchewitt.github.io/ni-dairy-supply-chain/
 
-This is Stage 1 of 7 (map and data). See `ROADMAP.md` for what comes next.
+This is Stages 0 to 2 of 7: the map, filters, headline figures and supplier list, reviewed on 27 December 2026. Charts, scenarios, the TB view and the timeline are still to come (see ROADMAP.md). The **Sources** button under the header says which figures are published and which are invented.
 
 Nearby farms are grouped into rings that show how many there are and which processors they supply. Untick "Group farms" or zoom in to see individual farms. The map needs a browser with WebGL 2.
 

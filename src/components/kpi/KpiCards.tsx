@@ -17,7 +17,7 @@ export function KpiCards() {
     { id: 'litres', label: 'Litres a year', value: kpis.litres, format: formatLitresShort },
   ];
   return (
-    <ul className="kpis" aria-label="Key figures for the farms shown (synthetic)">
+    <ul className="kpis" aria-label="Key figures for the farms shown (synthetic)" aria-busy={status === 'loading'} tabIndex={0}>
       {cards.map((card) => (
         <li key={card.id} className="kpi" data-testid={`kpi-${card.id}`}>
           <span>{card.label}</span>

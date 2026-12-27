@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useDataStore } from '../state/dataStore';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { LoadingState } from '../components/common/States';
@@ -10,11 +10,14 @@ import { Caveat } from '../components/header/Caveat';
 import { Header } from '../components/header/Header';
 import { InsightsPanel } from '../components/insights/InsightsPanel';
 import { KpiCards } from '../components/kpi/KpiCards';
-import { MapContainer } from '../map/MapContainer';
 import { NavRail } from '../components/nav/NavRail';
 import { TimelineBar } from '../components/timeline/TimelineBar';
 import { useFilteredFarms } from '../state/useFilteredFarms';
 import { useResponsivePanels } from './useResponsivePanels';
+
+// The mapping library is most of the download, so the figures and filters do not wait for it.
+const MapContainer = lazy(() => import('../map/MapContainer').then((m) => ({ default: m.MapContainer })));
+const reload = () => window.location.reload();
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -43,8 +46,10 @@ export function App() {
       <NavRail />
       <main className="stage">
         <section className="map-region" data-testid="map-region" aria-label="Map">
-          <ErrorBoundary label="The map">
-            <MapContainer />
+          <ErrorBoundary label="The map" onRetry={reload}>
+            <Suspense fallback={<div className="map-overlay"><LoadingState label="Loading the map" /></div>}>
+              <MapContainer />
+            </Suspense>
           </ErrorBoundary>
         </section>
         <FilterPanel />

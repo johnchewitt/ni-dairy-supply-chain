@@ -34,6 +34,16 @@ filterStore + selectors; FilterPanel live (processor, LGD, herd band, DVO; Clear
 
 **Stage 2 status (27 December 2026):** built. The supplier list sits in the Insights panel; a bar under the figures says what the filters leave and offers "View list" and "Clear filters". The legend starts open from 1200px wide and folded below that. "At risk" shows a dash until Stage 4. Not yet verified: a real phone, Safari, a screen reader.
 
+**Review of Stages 0 to 2 (27 December 2026).** Five improvements:
+
+1. TB rates are labelled "published figure" or "our estimate" in the farm popup, with the period corrected.
+2. A Sources note states what is invented, the totals and their vintage, and the boundary licence statement.
+3. A button returns to all of Northern Ireland, and the chosen collection site is ringed.
+4. Accessibility and small screens: figures strip reachable by keyboard, error message no longer hidden behind the figures, legend and basemap bar no longer overlap at 320px or cover a popup, shorter figures on a phone held sideways.
+5. The mapping library loads after the page: first script down from 820 kB to 180 kB compressed. Total download to show the map is about the same.
+
+Still not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score, `npm run test:e2e` with Playwright's own browser download, and a basemap that fails part-way through use. Carry forward: recalibrate to the June 2026 census and newer TB figures, confirm the farm count and site positions against primary sources, and add the ConsultingWhere logo when supplied.
+
 ## Stage 3 — Insights panel + charts
 
 ECharts theme from tokens; `useEChart` hook; processor share bars + herd histogram in InsightsPanel, driven by the same selectors; legend click-to-isolate (store `iso`), reflected on map + charts; chart loading/empty states; panel ErrorBoundaries.

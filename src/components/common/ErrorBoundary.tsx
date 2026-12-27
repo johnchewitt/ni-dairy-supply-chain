@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { ErrorState } from './States';
 
-interface Props { label: string; children: ReactNode }
+interface Props { label: string; children: ReactNode; onRetry?: () => void }
 interface State { error: Error | null }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -18,7 +18,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <ErrorState
         title={`${this.props.label} stopped working`}
         cause={error.message}
-        onRetry={() => this.setState({ error: null })}
+        onRetry={this.props.onRetry ?? (() => this.setState({ error: null }))}
       />
     );
   }

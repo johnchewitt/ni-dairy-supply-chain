@@ -23,6 +23,8 @@ test('rail works from the keyboard and reports on/off state', async ({ page }) =
   await expect(toggleButton(page, 'filters')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Tab'); // header menu
   await expect(page.getByTestId('overflow-trigger').getByRole('button')).toBeFocused();
+  await page.keyboard.press('Tab'); // the Sources button under the header
+  await expect(page.getByRole('button', { name: 'Sources' })).toBeFocused();
   await page.keyboard.press('Tab'); // rail, which then uses the arrow keys
   await expect(page.getByTestId('show-map').getByRole('button')).toBeFocused();
   await page.keyboard.press('ArrowDown');
