@@ -33,7 +33,7 @@ test('clicking a farm opens a popup that says it is synthetic', async ({ page })
     await page.mouse.click(point.x, point.y);
     await expect(page.getByText(`${id} (synthetic)`).first()).toBeVisible({ timeout: 3000 });
   }).toPass();
-  await expect(page.getByText('Collection site').first()).toBeVisible();
+  await expect(page.locator('dt', { hasText: 'Collection site' }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -204,7 +204,10 @@ const painted = (page: Page) =>
   page.evaluate(async () => {
     const view = window.__demoView!;
     const layer = view.map!.layers.find((l) => l.title === 'Dairy farms (synthetic)')!;
-    const { data } = await view.takeScreenshot({ layers: [layer] });
+    // ArcGIS can throw while symbols are still arriving, so that counts as nothing painted yet.
+    const shot = await view.takeScreenshot({ layers: [layer] }).catch(() => null);
+    if (!shot) return 0;
+    const { data } = shot;
     let count = 0;
     for (let i = 0; i < data.data.length; i += 4) {
       if (data.data[i]! < 100 && data.data[i + 1]! > 180 && data.data[i + 3]! > 200) count++;
@@ -238,7 +241,7 @@ test('clicking a group summarises its farms and says they are synthetic', async 
     await page.mouse.click(group.x, group.y);
     await expect(page.getByText(title).first()).toBeVisible({ timeout: 3000 });
   }).toPass();
-  await expect(page.getByText('Lakeland Dairies').first()).toBeVisible();
+  await expect(page.locator('dt', { hasText: 'Lakeland Dairies' }).first()).toBeVisible();
   await expect(page.getByText('Milk a year').first()).toBeVisible();
   expect(errors).toEqual([]);
 });

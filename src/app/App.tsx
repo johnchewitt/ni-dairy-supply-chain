@@ -3,6 +3,8 @@ import { useDataStore } from '../state/dataStore';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { LoadingState } from '../components/common/States';
 import { FilterPanel } from '../components/filters/FilterPanel';
+import { FilterSummary } from '../components/filters/FilterSummary';
+import { Legend } from '../components/legend/Legend';
 import { Brand } from '../components/header/Brand';
 import { Caveat } from '../components/header/Caveat';
 import { Header } from '../components/header/Header';
@@ -11,11 +13,14 @@ import { KpiCards } from '../components/kpi/KpiCards';
 import { MapContainer } from '../map/MapContainer';
 import { NavRail } from '../components/nav/NavRail';
 import { TimelineBar } from '../components/timeline/TimelineBar';
+import { useFilteredFarms } from '../state/useFilteredFarms';
 import { useResponsivePanels } from './useResponsivePanels';
 
 export function App() {
   const [ready, setReady] = useState(false);
   useResponsivePanels();
+  const loaded = useDataStore((s) => s.status === 'ready');
+  const matching = useFilteredFarms().length;
 
   useEffect(() => {
     void useDataStore.getState().load();
@@ -32,7 +37,7 @@ export function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app" data-empty={loaded && matching === 0}>
       <Header />
       <Caveat />
       <NavRail />
@@ -45,6 +50,8 @@ export function App() {
         <FilterPanel />
         <div className="stage__centre">
           <KpiCards />
+          <FilterSummary />
+          <Legend />
         </div>
         <InsightsPanel />
       </main>

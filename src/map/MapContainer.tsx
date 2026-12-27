@@ -9,6 +9,7 @@ import { BasemapPicker } from './BasemapPicker';
 import { hasWebGL2 } from './hasWebGL2';
 import type { MapElement } from './types';
 import { useBasemap } from './useBasemap';
+import { useFarmSelection } from './useFarmSelection';
 import { useMapLayers } from './useMapLayers';
 import { usePopupOpen } from './usePopupOpen';
 import { useViewPadding } from './useViewPadding';
@@ -45,6 +46,7 @@ function LiveMap() {
   const { status, data, error, load } = useDataStore();
   useViewPadding(ref, ready);
   const drawing = useMapLayers(ref, ready, data);
+  useFarmSelection(ref, ready && drawing === 'drawn');
   const notice = useBasemap(ref, ready);
   const popupOpen = usePopupOpen(ref, ready);
 

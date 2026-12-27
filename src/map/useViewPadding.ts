@@ -18,7 +18,8 @@ export function useViewPadding(ref: RefObject<MapElement | null>, ready: boolean
     if (!ready || !view) return;
     const side = (isOpen: boolean, size: number) => (isOpen && !narrow ? size : 0);
     Object.assign(view, {
-      padding: { top: wide || narrow ? 100 : 170, left: side(open.filters, wide ? 324 : 264), right: side(open.insights, wide ? 364 : 284), bottom: 20 },
+      padding: { top: wide || narrow ? 100 : 170, // On wide screens the legend stands open, so the map is framed clear of it.
+      left: side(open.filters, wide ? 324 : 264) + (wide && !narrow ? 160 : 0), right: side(open.insights, wide ? 364 : 284), bottom: 20 },
     });
     // Keeps the zoom buttons clear of the right-hand panel.
     ref.current?.querySelector<HTMLElement>('arcgis-zoom')?.style.setProperty('margin-right', `${side(open.insights, wide ? 364 : 284)}px`);

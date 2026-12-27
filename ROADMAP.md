@@ -32,6 +32,8 @@ filterStore + selectors; FilterPanel live (processor, LGD, herd band, DVO; Clear
 
 **Gate adds (supplier view):** list, map, KPI cards and legend agree for a chosen processor and a chosen site; clearing restores all farms; the list works at 390px.
 
+**Stage 2 status (27 December 2026):** built. The supplier list sits in the Insights panel; a bar under the figures says what the filters leave and offers "View list" and "Clear filters". The legend starts open from 1200px wide and folded below that. "At risk" shows a dash until Stage 4. Not yet verified: a real phone, Safari, a screen reader.
+
 ## Stage 3 — Insights panel + charts
 
 ECharts theme from tokens; `useEChart` hook; processor share bars + herd histogram in InsightsPanel, driven by the same selectors; legend click-to-isolate (store `iso`), reflected on map + charts; chart loading/empty states; panel ErrorBoundaries.

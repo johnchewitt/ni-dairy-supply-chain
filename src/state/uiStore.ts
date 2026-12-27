@@ -17,6 +17,10 @@ interface UiState {
   setNarrow: (narrow: boolean) => void;
   toggle: (panel: PanelName) => void;
   close: (panel: PanelName) => void;
+  show: (panel: SidePanelName) => void;
+  /** A farm chosen in the list, for the map to go to. A new object each time, so it can be chosen again. */
+  focus: { id: string } | null;
+  focusFarm: (id: string) => void;
   showMap: () => void;
   reset: () => void;
 }
@@ -53,6 +57,15 @@ export const useUiStore = create<UiState>((set) => ({
       return { open };
     }),
   close: (panel) => set((s) => ({ open: { ...s.open, [panel]: false } })),
+  show: (panel) =>
+    set((s) => {
+      const open = { ...s.open, [panel]: true };
+      if (s.narrow) open[panel === 'filters' ? 'insights' : 'filters'] = false;
+      return { open };
+    }),
+  focus: null,
+  // On a phone the list covers the map, so it closes to show the farm.
+  focusFarm: (id) => set((s) => ({ focus: { id }, open: s.narrow ? { ...s.open, filters: false, insights: false } : s.open })),
   showMap: () => set((s) => ({ open: { ...s.open, filters: false, insights: false } })),
   reset: () => set((s) => ({ open: defaultOpen(s.narrow) })),
 }));
