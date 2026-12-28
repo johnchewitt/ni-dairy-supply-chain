@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatKm, formatLitres } from './format';
+import { formatKm, formatLitres, formatLitresDaily, milkBase } from './format';
 import { loadDataset, parseFarms } from './loadFarms';
 import { assumptionsSchema } from './schema';
 import { districtsSchema, processorsSchema } from './schema';
@@ -84,6 +84,11 @@ describe('farm locations', () => {
 });
 
 describe('formatters', () => {
+  it('rounds a daily average, and names what a share is of', () => {
+    expect([formatLitresDaily(229_903), formatLitresDaily(1_605_872), formatLitresDaily(412.4)]).toEqual(['230,000 litres', '1.6m litres', '412 litres']);
+    expect([milkBase(false), milkBase(true)]).toEqual(['all milk', 'milk shown']);
+  });
+
   it('uses UK formats', () => {
     expect(formatLitres(2.8e9)).toBe('2.80bn litres');
     expect(formatLitres(924446)).toBe('924,446 litres');

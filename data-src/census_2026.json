@@ -1,7 +1,7 @@
 {
  "source": "DAERA, Agricultural Census in Northern Ireland 2026, data tables",
  "url": "https://www.daera-ni.gov.uk/publications/agricultural-census-northern-ireland-2026",
- "tables": "5.5a (farms and cows by herd size), 6.6b (dairy cows by district), 6.3b (dairy-type farms by district)",
+ "tables": "5.5 (farms and cows by herd size), 6.6b (dairy cows by district), 6.3b (dairy-type farms by district)",
  "herd_bands": [
   {"min": 1, "max": 9, "farms": 165, "cows": 1059},
   {"min": 10, "max": 14, "farms": 67, "cows": 780},

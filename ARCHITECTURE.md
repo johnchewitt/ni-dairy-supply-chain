@@ -38,7 +38,7 @@ src/
     common/       LoadingState, ErrorState, EmptyState, Panel
   map/            MapContainer, layers/, renderers/, popups/
   state/          dataStore.ts, filterStore.ts, scenarioStore.ts, uiStore.ts, selectors.ts
-  scenario/       engine.ts, engine.test.ts, types.ts
+  scenario/       engine.ts, corridor.ts (flood distances) and their tests
   data/           loadFarms.ts, schema.ts (zod), format.ts
   theme/          tokens.css, calcite-overrides.css, echartsTheme.ts
   assets/         consultingwhere-logo.svg (supplied), fonts via @fontsource
@@ -106,7 +106,7 @@ impact(shownFarms, scenario, allLitres): Impact | null
   // farms, count, cows, litres, pctOfShown, pctOfAll, byProcessor[], expectedBreakdowns (TB only)
 ```
 
-`scenarioStore` holds the choice; `selectImpact` (memoised) passes the filtered farms to `impact()`, and `useImpact`/`currentImpact` hand that one result to the card, banner, panel and popups. `map/useHighlight.ts` glows exactly the farms it returns. No DOM, no ArcGIS imports — importable by tests, map effects and charts alike. This module is the demonstrator's credibility: exhaustively unit-test edge cases (empty selections, Other/direct farms with no plant, combined filter+scenario).
+`scenarioStore` holds the choice; `selectImpact` (memoised) passes the filtered farms to `impact()`, and `useImpact`/`currentImpact` hand that one result to the card, banner, panel and popups. `map/useHighlight.ts` glows exactly the farms it returns. `rank()` runs `impact()` over every site, river or vet area for the comparison list. `scenario/corridor.ts` holds the flat frame flood distances are measured in; `map/useFloodBand.ts` buffers the corridor line in that same frame, so the band matches the flags; it imports the buffer operator only when a flood is chosen, which keeps it out of the first map download. No DOM, no ArcGIS imports — importable by tests, map effects and charts alike. This module is the demonstrator's credibility: exhaustively unit-test edge cases (empty selections, Other/direct farms with no plant, combined filter+scenario).
 
 ## Charts (ECharts)
 

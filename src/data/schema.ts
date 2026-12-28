@@ -45,6 +45,9 @@ export const districtsSchema = z.object({
 
 export const assumptionsSchema = z.object({
   tb_period: z.string(),
+  flood_buffer_km: z.number().positive(),
+  /** Each corridor's centre line as [lat, lon] points. */
+  flood_lines: z.record(z.string(), z.array(z.tuple([z.number(), z.number()])).min(2)),
   tb_incidence_by_dvo: z.record(z.string(), z.object({ pct: z.number(), status: z.enum(['cited', 'estimated']) })),
 });
 

@@ -1,5 +1,6 @@
 import type { Farm } from '../data/loadFarms';
-import { impact, type Impact, type Scenario } from '../scenario/engine';
+import { impact, rank, type Impact, type Ranked, type Scenario, type ScenarioKind } from '../scenario/engine';
+import type { Dataset } from '../data/loadFarms';
 
 /** The only place figures are derived, so the map, cards, legend and list cannot disagree. */
 export const HERD_BANDS = [
@@ -51,6 +52,21 @@ export function selectImpact(all: readonly Farm[], shown: readonly Farm[], scena
     lastImpact = { all, shown, scenario, result: impact(shown, scenario, selectKpis(all).litres) };
   }
   return lastImpact.result;
+}
+
+/** What each kind of scenario can be pointed at. */
+export function scenarioChoices(data: Dataset, kind: Exclude<ScenarioKind, 'none'>): Scenario[] {
+  if (kind === 'outage') return data.processors.flatMap((p) => p.sites.map((s) => ({ kind, plant: s.name })));
+  if (kind === 'flood') return data.corridors.slice(1).map((_, i) => ({ kind, corridor: i + 1 }));
+  return distinct(data.farms, 'dvo').map((dvo) => ({ kind, dvo }));
+}
+
+let lastRanking: { data: Dataset; shown: readonly Farm[]; kind: ScenarioKind; result: Ranked[] } | null = null;
+export function selectRanking(data: Dataset, shown: readonly Farm[], kind: Exclude<ScenarioKind, 'none'>) {
+  if (lastRanking?.data !== data || lastRanking.shown !== shown || lastRanking.kind !== kind) {
+    lastRanking = { data, shown, kind, result: rank(shown, scenarioChoices(data, kind), selectKpis(data.farms).litres) };
+  }
+  return lastRanking.result;
 }
 
 export function selectKpis(farms: readonly Farm[]) {

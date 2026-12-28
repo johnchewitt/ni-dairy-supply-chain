@@ -262,6 +262,7 @@ assumptions = {"targets":TARGETS,"lgd_weights_assumption":LGD_WEIGHTS,
            "ni_tb_incidence_cited":NI_TB_INCIDENCE,
            "gravity_lambda_km":GRAVITY_LAMBDA_KM,
            "flood_corridors":"illustrative only - replace with DfI Rivers flood maps",
+           "flood_buffer_km":FLOOD_BUFFER_KM, "flood_lines":FLOOD_CORRIDORS,
            "farm_locations":"kept on dry land: 250 m or more from the coast and large loughs (GSHHG shorelines); others found on water against the OpenStreetMap basemap also moved",
            "note":NOTE}
 for folder in ("data-src", "public/data"):

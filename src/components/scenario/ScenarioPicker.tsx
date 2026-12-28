@@ -21,13 +21,13 @@ export function ScenarioPicker({ data }: { data: Dataset }) {
     <div className="scenario__picker">
       <div className="tabs" role="group" aria-label="Kind of scenario">
         {KINDS.map((k) => (
-          <button key={k.id} type="button" aria-pressed={scenario.kind === k.id} onClick={() => scenario.kind !== k.id && setScenario(EMPTY[k.id])}>{k.label}</button>
+          <button key={k.id} id={`scenario-${k.id}`} type="button" aria-pressed={scenario.kind === k.id} onClick={() => scenario.kind !== k.id && setScenario(EMPTY[k.id])}>{k.label}</button>
         ))}
       </div>
       {scenario.kind === 'outage' && (
         <label className="field">
           Collection site
-          <select value={scenario.plant ?? ''} onChange={(e) => setScenario({ kind: 'outage', plant: e.target.value || null })}>
+          <select id="scenario-target" value={scenario.plant ?? ''} onChange={(e) => setScenario({ kind: 'outage', plant: e.target.value || null })}>
             <option value="">Choose a site…</option>
             {data.processors.filter((p) => p.sites.length).map((p) => (
               <optgroup key={p.name} label={p.name}>
@@ -40,7 +40,7 @@ export function ScenarioPicker({ data }: { data: Dataset }) {
       {scenario.kind === 'flood' && (
         <label className="field">
           Flood corridor
-          <select value={scenario.corridor ?? ''} onChange={(e) => setScenario({ kind: 'flood', corridor: e.target.value ? Number(e.target.value) : null })}>
+          <select id="scenario-target" value={scenario.corridor ?? ''} onChange={(e) => setScenario({ kind: 'flood', corridor: e.target.value ? Number(e.target.value) : null })}>
             <option value="">Choose a river…</option>
             {data.corridors.map((name, i) => (i ? <option key={name} value={i}>{name}</option> : null))}
           </select>
@@ -49,7 +49,7 @@ export function ScenarioPicker({ data }: { data: Dataset }) {
       {scenario.kind === 'tb' && (
         <label className="field">
           Vet area (DVO)
-          <select value={scenario.dvo ?? ''} onChange={(e) => setScenario({ kind: 'tb', dvo: e.target.value || null })}>
+          <select id="scenario-target" value={scenario.dvo ?? ''} onChange={(e) => setScenario({ kind: 'tb', dvo: e.target.value || null })}>
             <option value="">Choose an area…</option>
             {dvos.map((d) => {
               const rate = data.assumptions.tb_incidence_by_dvo[d];

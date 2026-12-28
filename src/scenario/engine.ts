@@ -42,6 +42,8 @@ export interface Impact {
   count: number;
   cows: number;
   litres: number;
+  /** The year's milk spread evenly over 365 days. */
+  litresPerDay: number;
   /** Of the milk from the farms the filters leave. */
   pctOfShown: number;
   /** Of all the milk in the dataset, whatever the filters. */
@@ -83,11 +85,24 @@ export function impact(shown: readonly Farm[], scenario: Scenario, allLitres: nu
     count: farms.length,
     cows,
     litres,
+    litresPerDay: litres / 365,
     pctOfShown: percent(litres, shownLitres),
     pctOfAll: percent(litres, allLitres),
     byProcessor,
     expectedBreakdowns: scenario.kind === 'tb' ? breakdowns : null,
   };
+}
+
+export interface Ranked { scenario: Scenario; impact: Impact }
+
+/** Every choice of one kind side by side, the most milk first. Choices with equal milk keep the order given. */
+export function rank(shown: readonly Farm[], choices: readonly Scenario[], allLitres: number): Ranked[] {
+  return choices
+    .flatMap((scenario) => {
+      const result = impact(shown, scenario, allLitres);
+      return result ? [{ scenario, impact: result }] : [];
+    })
+    .sort((a, b) => b.impact.litres - a.impact.litres);
 }
 
 export function scenarioName(s: Scenario, corridors: readonly string[]) {

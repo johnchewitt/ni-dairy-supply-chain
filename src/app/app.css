@@ -214,3 +214,12 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .summary + .summary { margin-top: 6px; }
 .summary--risk { border-color: var(--risk); }
 .kpi[data-active='true'] { border-top-color: var(--risk); }
+
+/* Every choice of one kind of scenario, with a bar for its size. */
+.ranking summary { cursor: pointer; min-height: 24px; line-height: 24px; font: 600 13px var(--font-display); }
+.ranking ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.ranking button { width: 100%; min-height: 36px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-items: baseline; padding: 4px 8px 6px; background: none; border: 1px solid var(--hairline); border-radius: 6px; color: var(--text-1); font: 600 12px var(--font-body); text-align: left; cursor: pointer; }
+.ranking button:hover { background: var(--bg-raised); }
+.ranking button[aria-pressed='true'] { border-color: var(--risk); background: var(--bg-raised); }
+.ranking b { font: 400 11px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.ranking i { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--risk); }

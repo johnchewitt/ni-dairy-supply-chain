@@ -11,6 +11,7 @@ import { HomeButton } from './HomeButton';
 import type { MapElement } from './types';
 import { useBasemap } from './useBasemap';
 import { useFarmSelection } from './useFarmSelection';
+import { useFloodBand } from './useFloodBand';
 import { useClosedSite } from './useClosedSite';
 import { useHighlight } from './useHighlight';
 import { useMapLayers } from './useMapLayers';
@@ -54,6 +55,7 @@ function LiveMap() {
   useSiteHighlight(ref, ready && drawing === 'drawn');
   useHighlight(ref, ready && drawing === 'drawn');
   useClosedSite(ref, ready && drawing === 'drawn');
+  useFloodBand(ref, ready && drawing === 'drawn');
   const notice = useBasemap(ref, ready);
   const popupOpen = usePopupOpen(ref, ready);
 

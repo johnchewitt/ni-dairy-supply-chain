@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseFarms } from '../data/loadFarms';
-import { countByProcessor, filterFarms, herdHistogram, herdStats, isolatedFarms, processorShares, listFarms, NO_FILTERS, selectFilteredFarms, selectKpis } from './selectors';
+import { countByProcessor, filterFarms, herdHistogram, herdStats, isolatedFarms, processorShares, listFarms, NO_FILTERS, selectFilteredFarms, selectKpis, scenarioChoices, selectRanking } from './selectors';
 import { useFilterStore } from './filterStore';
 
 const farms = parseFarms(JSON.parse(readFileSync('public/data/farms.json', 'utf8')));
@@ -93,5 +93,28 @@ describe('herd statistics', () => {
 
   it('matches the figures shipped with the dataset', () => {
     expect(herdStats(farms).median).toBe(84);
+  });
+});
+
+describe('scenario choices', () => {
+  const data = {
+    farms,
+    corridors: (JSON.parse(readFileSync('public/data/farms.json', 'utf8')) as { floods: string[] }).floods,
+    processors: JSON.parse(readFileSync('public/data/processors.json', 'utf8')),
+  } as unknown as Parameters<typeof selectRanking>[0];
+
+  it('lists every site, river and vet area', () => {
+    expect([scenarioChoices(data, 'outage').length, scenarioChoices(data, 'flood').length, scenarioChoices(data, 'tb').length]).toEqual([8, 3, 10]);
+  });
+
+  it('ranks them by milk, and keeps one answer until something changes', () => {
+    const ranked = selectRanking(data, farms, 'outage');
+    expect(ranked[0]!.scenario).toEqual({ kind: 'outage', plant: 'Newtownards' });
+    const litres = ranked.map((r) => r.impact.litres);
+    expect(litres).toEqual([...litres].sort((a, b) => b - a));
+    // Every farm with a site is in exactly one of them.
+    expect(ranked.reduce((a, r) => a + r.impact.count, 0)).toBe(farms.filter((f) => f.km !== null).length);
+    expect(selectRanking(data, farms, 'outage')).toBe(ranked);
+    expect(selectRanking(data, farms.slice(0, 5), 'outage')).not.toBe(ranked);
   });
 });

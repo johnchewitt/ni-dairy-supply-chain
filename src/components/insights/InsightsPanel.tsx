@@ -27,7 +27,7 @@ export function InsightsPanel() {
     <Panel name="insights" title="Insights">
       <div className="tabs" role="group" aria-label="Insights view">
         {TABS.map((t) => (
-          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
+          <button key={t.id} id={`tab-${t.id}`} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
         ))}
       </div>
       {/* All stay mounted, so the list keeps its search and the charts their state. */}

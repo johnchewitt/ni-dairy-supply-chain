@@ -46,7 +46,7 @@ Council districts take in Lough Neagh, Lough Erne and some sea loughs, so points
 
 ### assumptions.json
 
-Machine-readable log of every assumption: farms per district, processor shares and their basis, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat. The farm popup and the Sources note read `tb_period` and `tb_incidence_by_dvo` (`pct`, `status`: `cited` or `estimated`) from it, so each TB rate is labelled as a published figure or our estimate. A unit test checks every farm's `tb` against it. The Stage 5 About view will render the whole file. The totals quoted in the Sources note are typed into `SourceNote.tsx`; change them there when recalibrating.
+Machine-readable log of every assumption: farms per district, processor shares and their basis, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat, and the corridors themselves: `flood_lines` (each corridor's centre line as `[lat, lon]` points, keyed by the names in `farms.json`) and `flood_buffer_km` (6). The farm popup and the Sources note read `tb_period` and `tb_incidence_by_dvo` (`pct`, `status`: `cited` or `estimated`) from it, so each TB rate is labelled as a published figure or our estimate. A unit test checks every farm's `tb` against it, and another that every farm's `flood` flag matches the distance to those lines. The map draws the chosen corridor's line and band from them. The Stage 5 About view will render the whole file. The totals quoted in the Sources note are typed into `SourceNote.tsx`; change them there when recalibrating.
 
 ## Calibration targets (checked 28 December 2026)
 
@@ -94,8 +94,10 @@ The census values are typed into `data-src/census_2026.json` from the data table
 | Scenario | Farms counted | What it does not do |
 |---|---|---|
 | Site closed | Those assigned to that site (their processor's nearest) | No rerouting or spare capacity; real collection depends on product and capacity, so these are the roughest figures |
-| Flood | Those within 6 km of a rough line along the river | Not a flood map; says nothing about roads actually closing |
-| TB area | Those in that DVO area | Not lost milk: DAERA says a restricted herd can still sell pasteurised milk, except from reactors (https://www.daera-ni.gov.uk/articles/tb-dairy-herds). The expected-breakdown count applies the area's rate for all cattle herds to these farms |
+| Flood | Those within 6 km of a rough line along the river, shaded on the map | Not a flood map; says nothing about roads actually closing. A flood lasts days, so read the daily average, not the yearly total |
+| TB area | Those put with that vet area's office, the nearest of ten approximate points, not a mapped boundary | Not lost milk: DAERA says a restricted herd can still sell pasteurised milk, except from reactors (https://www.daera-ni.gov.uk/articles/tb-dairy-herds). The expected-breakdown count applies the area's rate for all cattle herds to these farms |
+
+Each result also gives a daily average, the year's milk divided by 365. Real output is seasonal and usually higher in late spring. "Compare all" ranks every site, river or vet area with the same calculation.
 
 ## Processor site positions
 

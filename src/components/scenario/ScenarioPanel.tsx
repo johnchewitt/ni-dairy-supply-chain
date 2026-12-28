@@ -6,8 +6,10 @@ import { isFiltered } from '../../state/selectors';
 import { useImpact } from '../../state/useImpact';
 import { useUiStore } from '../../state/uiStore';
 import { EmptyState, LoadingState } from '../common/States';
+import { focusSoon } from './focus';
 import { ImpactReadout } from './ImpactReadout';
 import { ScenarioPicker } from './ScenarioPicker';
+import { ScenarioRanking } from './ScenarioRanking';
 
 /** "What if" part of the supply chain stopped: choose a disruption, read what it touches. */
 export function ScenarioPanel() {
@@ -32,10 +34,11 @@ export function ScenarioPanel() {
           {filtered ? <>None of the farms your filters leave are touched. <button type="button" className="link-button" onClick={clearFilters}>Clear filters</button></> : 'No farm is touched by this.'}
         </EmptyState>
       )}
+      {scenario.kind !== 'none' && <ScenarioRanking data={data} kind={scenario.kind} filtered={filtered} />}
       {scenario.kind !== 'none' && (
         <div className="scenario__actions">
-          {narrow && impact && <button type="button" onClick={showMap}>Show on map</button>}
-          <button type="button" onClick={clear}>Clear scenario</button>
+          {narrow && impact && <button type="button" onClick={() => { showMap(); focusSoon('scenario-details'); }}>Show on map</button>}
+          <button type="button" onClick={() => { clear(); focusSoon('scenario-outage'); }}>Clear scenario</button>
         </div>
       )}
     </div>

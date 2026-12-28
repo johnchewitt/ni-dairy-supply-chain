@@ -61,12 +61,14 @@
  "ni_tb_incidence_cited": 10.01,
  "gravity_lambda_km": 35.0,
  "flood_corridors": "illustrative only - replace with DfI Rivers flood maps",
+ "flood_buffer_km": 6,
+ "flood_lines": {"Foyle/Mourne (A5 corridor)": [[54.99, -7.32], [54.6, -7.3], [54.45, -7.3]], "Lower Bann": [[55.1, -6.67], [54.87, -6.47], [54.72, -6.45]], "Blackwater": [[54.38, -6.85], [54.5, -6.6]]},
  "farm_locations": "kept on dry land: 250 m or more from the coast and large loughs (GSHHG shorelines); others found on water against the OpenStreetMap basemap also moved",
  "note": "ALL FARM RECORDS SYNTHETIC. Scaled to the DAERA June 2026 census, 2025 milk output, TB statistics to October 2026 and published processor estimates.",
  "census": {
   "source": "DAERA, Agricultural Census in Northern Ireland 2026, data tables",
   "url": "https://www.daera-ni.gov.uk/publications/agricultural-census-northern-ireland-2026",
-  "tables": "5.5a (farms and cows by herd size), 6.6b (dairy cows by district), 6.3b (dairy-type farms by district)",
+  "tables": "5.5 (farms and cows by herd size), 6.6b (dairy cows by district), 6.3b (dairy-type farms by district)",
   "farms_by_district": {
    "Antrim and Newtownabbey": 128,
    "Armagh Banbridge and Craigavon": 420,

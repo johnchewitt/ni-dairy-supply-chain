@@ -80,6 +80,18 @@ Gate: engine coverage 100% of branches; browser tests run a site closure end to 
 
 Limits to keep in mind: a site closure assumes each farm supplies its processor's nearest site and nothing can be rerouted; flood corridors are rough lines, not flood maps; a TB area shows milk exposed, not lost.
 
+**Stage 4 review (28 December 2026).** Gate passed. Census figures were checked against the data tables spreadsheet, TB rates against the October 2026 release (the latest published), and the processor share, supplier count and milk volume against their pages. Separately from the app: every farm has its processor's nearest site, the right distance, nearest vet office, TB rate and flood flag; the CSV and `farms.json` agree; eight farms are just outside the simplified district outline (at most 87 m). Five improvements made:
+
+1. The flood corridor's centre line and 6 km band are drawn on the map. Before, the scenario's main assumption could not be seen.
+2. "Compare all sites / rivers / vet areas" ranks every choice by milk. Before, choosing a kind of scenario showed nothing until a target was picked.
+3. Figures say more exactly what they are: a daily average beside the yearly total (a flood lasts days), "of all milk" when nothing is filtered, and a note that vet areas are approximated.
+4. Keyboard focus no longer drops to the top of the page after "Show on map", "Details" or "Clear scenario", and each new result is read out from a region that is always present.
+5. On phones the risk card moves to the front of the figures; it was off the screen.
+
+Also fixed: the census table was cited as 5.5a; it is 5.5. Checks: type check, lint, 53 unit tests, 60 browser tests and the production build pass; no axe violations or sideways overflow at 1440×900, 1000×800, 390×780, 320×640 and 780×390. No performance change made the five: choosing a scenario updates the figures in under a second in a software-rendered browser. The browser tests caught one regression in this review: a fixed import of the buffering code grew the first map download from about 2.4 MB to 3.75 MB (before compression). It now loads only when a flood is chosen.
+
+Still not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score. Open points for later: "Show on map" does not zoom to the affected farms, so they are small on a phone; on a phone held sideways Northern Ireland is drawn small; site markers can cover affected farms; flood results need real flood maps and site closures need real collection data.
+
 ## Stage 5 — TB risk view + timeline
 
 View switcher live: TB ClassBreaksRenderer (breaks 9/11/13) + its legend, with a note that rates are vet-area figures, not farm results; TimelineBar becomes a real chart fed by a static monthly price/production series file (two stacked single-axis mini-charts, brushing optional); About view rendering assumptions.json; Data view (the rail's Data item) showing data provenance.

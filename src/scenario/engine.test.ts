@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseFarms, type Farm } from '../data/loadFarms';
 import { filterFarms, NO_FILTERS } from '../state/selectors';
-import { affected, affectedByFlood, affectedByOutage, affectedByTb, impact, isActive, NO_SCENARIO, riskLabel, scenarioName, type Scenario } from './engine';
+import { affected, affectedByFlood, affectedByOutage, affectedByTb, impact, isActive, NO_SCENARIO, rank, riskLabel, scenarioName, type Scenario } from './engine';
 
 const farm = (over: Partial<Farm>): Farm => ({ id: 'SYN0001', lat: 54.6, lon: -6.7, lgd: 'Mid Ulster', dvo: 'Omagh', herd: 100, litres: 1000, proc: 0, plant: 'Omagh', km: 5, tb: 10, flood: 0, ...over });
 const herds = [
@@ -38,7 +38,7 @@ describe('who a disruption touches', () => {
 describe('impact', () => {
   it('adds up farms, cows and litres, and shares them two ways', () => {
     const result = impact(herds, { kind: 'outage', plant: 'A' }, 2000)!;
-    expect(result).toMatchObject({ kind: 'outage', count: 2, cows: 200, litres: 700, pctOfShown: 70, pctOfAll: 35, expectedBreakdowns: null });
+    expect(result).toMatchObject({ kind: 'outage', count: 2, cows: 200, litres: 700, litresPerDay: 700 / 365, pctOfShown: 70, pctOfAll: 35, expectedBreakdowns: null });
     expect(result.byProcessor).toEqual([
       { index: 1, farms: 1, litres: 600, pctOfProcessor: (600 / 900) * 100 },
       { index: 0, farms: 1, litres: 100, pctOfProcessor: 100 },
@@ -64,6 +64,20 @@ describe('impact', () => {
     const shown = filterFarms(herds, { ...NO_FILTERS, processors: new Set([1]) });
     expect(impact(shown, { kind: 'outage', plant: 'A' }, 1000)).toMatchObject({ count: 1, litres: 600, pctOfAll: 60 });
     expect(impact(shown, { kind: 'outage', plant: 'A' }, 1000)!.pctOfShown).toBeCloseTo((600 / 900) * 100);
+  });
+});
+
+describe('ranking', () => {
+  it('orders every choice by milk, with the same figures as choosing it', () => {
+    const choices: Scenario[] = ['B', 'A'].map((plant) => ({ kind: 'outage', plant }));
+    const ranked = rank(herds, choices, 2000);
+    expect(ranked.map((r) => r.scenario)).toEqual([choices[1], choices[0]]);
+    expect(ranked[0]!.impact).toEqual(impact(herds, choices[1]!, 2000));
+  });
+
+  it('keeps the given order for equal milk and leaves out a choice not yet made', () => {
+    const none: Scenario[] = [{ kind: 'flood', corridor: 8 }, NO_SCENARIO, { kind: 'flood', corridor: 9 }];
+    expect(rank(herds, none, 2000).map((r) => r.scenario)).toEqual([none[0], none[2]]);
   });
 });
 
