@@ -12,9 +12,30 @@ const sum = (pick: (f: (typeof farms)[number]) => number) => farms.reduce((t, f)
 
 describe('shipped data', () => {
   it('matches the published calibration totals', () => {
-    expect(farms).toHaveLength(3050);
+    expect(farms).toHaveLength(3048);
     expect(sum((f) => f.herd)).toBe(331835);
     expect(Math.abs(sum((f) => f.litres) / 2.8e9 - 1)).toBeLessThan(0.005);
+  });
+
+  it('has the census number of farms and cows in every herd-size group and district', () => {
+    const census = JSON.parse(readFileSync('data-src/census_2026.json', 'utf8')) as {
+      herd_bands: { min: number; max: number | null; farms: number; cows: number }[];
+      dairy_cows_by_district: Record<string, number>;
+    };
+    const bands = census.herd_bands.map(({ min, max }) => {
+      const inBand = farms.filter((f) => f.herd >= min && f.herd <= (max ?? Infinity));
+      return { min, max, farms: inBand.length, cows: inBand.reduce((t, f) => t + f.herd, 0) };
+    });
+    expect(bands).toEqual(census.herd_bands);
+    const districts: Record<string, number> = {};
+    for (const f of farms) districts[f.lgd] = (districts[f.lgd] ?? 0) + f.herd;
+    expect(districts).toEqual(census.dairy_cows_by_district);
+  });
+
+  it('keeps each processor close to its stated share of milk', () => {
+    const litres = sum((f) => f.litres);
+    const gaps = processorsSchema.parse(read('processors.json')).map((p, i) => Math.abs(sum((f) => (f.proc === i ? f.litres : 0)) / litres - p.share));
+    expect(Math.max(...gaps)).toBeLessThan(0.0025);
   });
 
   it('gives each farm the nearest site of its processor, and the distance to it', () => {

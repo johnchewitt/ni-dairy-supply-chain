@@ -4,7 +4,7 @@ import { formatCount, formatLitres } from '../../../data/format';
 import { seriesColour } from '../../../map/theme';
 import { useDataStore } from '../../../state/dataStore';
 import { useFilterStore } from '../../../state/filterStore';
-import { HERD_FLOOR, herdHistogram, herdStats, isolatedFarms, processorShares, selectKpis } from '../../../state/selectors';
+import { herdHistogram, herdStats, isolatedFarms, processorShares, selectKpis } from '../../../state/selectors';
 import { useUiStore } from '../../../state/uiStore';
 import { useFilteredFarms } from '../../../state/useFilteredFarms';
 import { EmptyState, LoadingState } from '../../common/States';
@@ -42,7 +42,7 @@ export function Charts() {
       <section aria-label="Share of milk by processor">
         <h3>Share of milk by processor <span className="badge">SYNTHETIC</span></h3>
         <ShareChart shares={shares} processors={data.processors} animate={animate} />
-        <p className="charts__note" data-testid="share-basis">Share of {formatLitres(selectKpis(farms).litres)} from the {formatCount(farms.length)} farms shown. Shares are invented. Choose a bar, or a name in the map key, to highlight it.</p>
+        <p className="charts__note" data-testid="share-basis">Share of {formatLitres(selectKpis(farms).litres)} from the {formatCount(farms.length)} farms shown. Built to industry estimates, not figures from the processors. Choose a bar, or a name in the map key, to highlight it.</p>
         <ShareTable shares={shares} processors={data.processors} />
       </section>
       <section aria-label="Farms by herd size">
@@ -53,8 +53,7 @@ export function Charts() {
             <p className="charts__stats" data-testid="herd-stats">Median {formatCount(stats.median)} cows · mean {formatCount(Math.round(stats.mean))}</p>
             <HerdChart bins={bins} colour={iso === null ? null : seriesColour(iso)} animate={animate} />
             <p className="charts__note">
-              Steps of 25 cows, each named by where it starts. Invented herds start at {HERD_FLOOR} cows
-              {stats.atFloor > 0 && `, and ${formatCount(stats.atFloor)} of these farms sit at exactly ${HERD_FLOOR}`}.
+              Steps of 25 cows, each named by where it starts. Numbers in each census size group are from June 2026; sizes within a group are invented.
             </p>
             <HerdTable bins={bins} />
           </>

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { collectErrors } from './errors';
 
 const farms = JSON.parse(readFileSync('public/data/farms.json', 'utf8')).rows as [string, number, number][];
-const drawn = (page: Page) => expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3050');
+const drawn = (page: Page) => expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3048');
 
 async function open(page: Page, width = 1440) {
   await page.setViewportSize({ width, height: 900 });
@@ -219,14 +219,14 @@ test('farms are grouped at the start, and every farm is in a group', async ({ pa
   const errors = collectErrors(page);
   await open(page);
   await expect(page.getByLabel('Group farms')).toBeChecked();
-  await expect.poll(async () => total(await groups(page))).toBe(3050);
+  await expect.poll(async () => total(await groups(page))).toBe(3048);
   expect((await groups(page)).length).toBeLessThan(150);
   await expect.poll(() => painted(page)).toBeGreaterThan(5000);
   await page.getByLabel('Group farms').uncheck();
   await expect.poll(() => grouping(page)).toBe('none');
   await page.getByLabel('Group farms').check();
   await expect.poll(() => grouping(page)).toBe('cluster');
-  await expect.poll(async () => total(await groups(page))).toBe(3050);
+  await expect.poll(async () => total(await groups(page))).toBe(3048);
   expect(errors).toEqual([]);
 });
 
@@ -234,7 +234,7 @@ test('clicking a group summarises its farms and says they are synthetic', async 
   const errors = collectErrors(page);
   await open(page);
   await page.getByTestId('show-map').click();
-  await expect.poll(async () => total(await groups(page))).toBe(3050);
+  await expect.poll(async () => total(await groups(page))).toBe(3048);
   const group = (await groups(page)).filter((g) => g.clear && g.farms > 1).sort((a, b) => b.farms - a.farms)[0]!;
   const title = `${group.farms.toLocaleString('en-GB')} farms (synthetic)`;
   await expect(async () => {

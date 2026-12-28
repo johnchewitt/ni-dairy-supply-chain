@@ -9,7 +9,7 @@ const farms = parseFarms(JSON.parse(readFileSync('public/data/farms.json', 'utf8
 describe('filters', () => {
   it('returns every farm when nothing is chosen', () => {
     expect(filterFarms(farms, NO_FILTERS)).toBe(farms);
-    expect(selectKpis(farms).farms).toBe(3050);
+    expect(selectKpis(farms).farms).toBe(3048);
   });
 
   it('combines filters, and the legend counts add up to the card', () => {
@@ -21,7 +21,7 @@ describe('filters', () => {
 
   it('puts every farm in exactly one herd band', () => {
     const bands = (['small', 'medium', 'large', 'xlarge'] as const).map((herdBand) => filterFarms(farms, { ...NO_FILTERS, herdBand }).length);
-    expect(bands.reduce((a, b) => a + b)).toBe(3050);
+    expect(bands.reduce((a, b) => a + b)).toBe(3048);
   });
 
   it('shares one result until the filters change', () => {
@@ -62,7 +62,7 @@ describe('chart figures', () => {
     const bins = herdHistogram(farms);
     expect(bins.reduce((a, b) => a + b.farms, 0)).toBe(farms.length);
     const at = (herd: number) => herdHistogram([{ ...farms[0]!, herd }]).find((b) => b.farms === 1)!.label;
-    expect([30, 49, 50, 74, 75, 299, 300, 1190].map(at)).toEqual(['25–49', '25–49', '50–74', '50–74', '75–99', '275–299', '300+', '300+']);
+    expect([1, 24, 25, 49, 50, 74, 75, 299, 300, 1190].map(at)).toEqual(['1–24', '1–24', '25–49', '25–49', '50–74', '50–74', '75–99', '275–299', '300+', '300+']);
   });
 
   it('narrows to the highlighted processor without touching the list otherwise', () => {
@@ -84,14 +84,14 @@ describe('showing only one processor', () => {
 });
 
 describe('herd statistics', () => {
-  it('gives the median, mean and the number of herds at the generator\u2019s floor', () => {
+  it('gives the median and mean', () => {
     const herds = (values: number[]) => values.map((herd) => ({ ...farms[0]!, herd }));
-    expect(herdStats(herds([30, 40, 200]))).toEqual({ median: 40, mean: 90, atFloor: 1 });
+    expect(herdStats(herds([30, 40, 200]))).toEqual({ median: 40, mean: 90 });
     expect(herdStats(herds([30, 40, 60, 200])).median).toBe(50);
-    expect(herdStats([])).toEqual({ median: 0, mean: 0, atFloor: 0 });
+    expect(herdStats([])).toEqual({ median: 0, mean: 0 });
   });
 
   it('matches the figures shipped with the dataset', () => {
-    expect(herdStats(farms)).toMatchObject({ median: 83, atFloor: 254 });
+    expect(herdStats(farms).median).toBe(84);
   });
 });

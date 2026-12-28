@@ -1,32 +1,19 @@
 {
  "targets": {
-  "n_farms": 3050,
+  "n_farms": 3048,
   "total_cows": 331835,
   "total_litres": 2800000000.0,
   "avg_herd": 109,
-  "share_herds_over_100": 0.4
- },
- "lgd_weights_assumption": {
-  "Mid Ulster": 0.165,
-  "Fermanagh and Omagh": 0.15,
-  "Armagh Banbridge and Craigavon": 0.13,
-  "Newry Mourne and Down": 0.11,
-  "Causeway Coast and Glens": 0.1,
-  "Mid and East Antrim": 0.09,
-  "Derry and Strabane": 0.07,
-  "Antrim and Newtownabbey": 0.06,
-  "Lisburn and Castlereagh": 0.06,
-  "East Coast": 0.05,
-  "Belfast": 0.005
+  "share_herds_100_or_more": 0.414
  },
  "processor_shares_assumption": {
-  "Lakeland Dairies": 0.42,
-  "Dale Farm": 0.3,
-  "Strathroy Dairy": 0.1,
-  "Tirlan": 0.06,
+  "Lakeland Dairies": 0.48,
+  "Dale Farm": 0.35,
+  "Strathroy Dairy": 0.05,
+  "Tirlan": 0.05,
   "Leprino Foods": 0.05,
-  "Aurivo": 0.04,
-  "Other/direct": 0.03
+  "Aurivo": 0.015,
+  "Other/direct": 0.005
  },
  "tb_period": "12 months to October 2026",
  "tb_incidence_by_dvo": {
@@ -75,5 +62,25 @@
  "gravity_lambda_km": 35.0,
  "flood_corridors": "illustrative only - replace with DfI Rivers flood maps",
  "farm_locations": "kept on dry land: 250 m or more from the coast and large loughs (GSHHG shorelines); others found on water against the OpenStreetMap basemap also moved",
- "note": "ALL FARM RECORDS SYNTHETIC. Calibrated to the DAERA June 2026 census (dairy cows), 2025 milk output and TB statistics to October 2026."
+ "note": "ALL FARM RECORDS SYNTHETIC. Scaled to the DAERA June 2026 census, 2025 milk output, TB statistics to October 2026 and published processor estimates.",
+ "census": {
+  "source": "DAERA, Agricultural Census in Northern Ireland 2026, data tables",
+  "url": "https://www.daera-ni.gov.uk/publications/agricultural-census-northern-ireland-2026",
+  "tables": "5.5a (farms and cows by herd size), 6.6b (dairy cows by district), 6.3b (dairy-type farms by district)",
+  "farms_by_district": {
+   "Antrim and Newtownabbey": 128,
+   "Armagh Banbridge and Craigavon": 420,
+   "Belfast": 4,
+   "Causeway Coast and Glens": 366,
+   "Derry City and Strabane": 231,
+   "Fermanagh and Omagh": 598,
+   "Lisburn and Castlereagh": 117,
+   "Mid and East Antrim": 245,
+   "Mid Ulster": 484,
+   "Newry Mourne and Down": 314,
+   "Ards and North Down": 141
+  },
+  "farms_by_district_basis": "dairy-type farms (Table 6.3b) scaled to farms with dairy cows"
+ },
+ "processor_shares_basis": "Lakeland, Dale Farm and Tirlan: Irish Farmers Journal estimates, 5 December 2026. Split of the remaining 12 percent: our judgement. Dale Farm supplier count: 1,235, year to March 2025."
 }

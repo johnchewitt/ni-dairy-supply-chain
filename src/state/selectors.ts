@@ -102,27 +102,24 @@ export function processorShares(farms: readonly Farm[], processors: number) {
 
 const HERD_STEP = 25;
 const HERD_TOP = 300;
-/** The smallest herd the generator invents. Farms clipped to it pile up in the first step. */
-export const HERD_FLOOR = 30;
-/** Farms by herd size in equal steps of 25 cows, so bar heights compare fairly, with one open step at the top. */
+/** Farms by herd size in steps of 25 cows, so bar heights compare fairly, with one open step at the top. */
 export function herdHistogram(farms: readonly Farm[]) {
-  const bins: { label: string; from: number; farms: number }[] = [];
+  const bins: { label: string; from: number; farms: number }[] = [{ label: `1–${HERD_STEP - 1}`, from: 1, farms: 0 }];
   for (let from = HERD_STEP; from < HERD_TOP; from += HERD_STEP) bins.push({ label: `${from}–${from + HERD_STEP - 1}`, from, farms: 0 });
   bins.push({ label: `${HERD_TOP}+`, from: HERD_TOP, farms: 0 });
   for (const farm of farms) {
-    const i = Math.max(0, Math.min(Math.floor(farm.herd / HERD_STEP) - 1, bins.length - 1));
-    bins[i]!.farms += 1;
+    bins[Math.min(Math.floor(farm.herd / HERD_STEP), bins.length - 1)]!.farms += 1;
   }
   return bins;
 }
 
 /** Herd sizes are skewed by a few very large herds, so the median is given beside the mean. */
 export function herdStats(farms: readonly Farm[]) {
-  if (!farms.length) return { median: 0, mean: 0, atFloor: 0 };
+  if (!farms.length) return { median: 0, mean: 0 };
   const herds = farms.map((f) => f.herd).sort((a, b) => a - b);
   const mid = herds.length / 2;
   const median = herds.length % 2 ? herds[Math.floor(mid)]! : (herds[mid - 1]! + herds[mid]!) / 2;
-  return { median, mean: herds.reduce((a, b) => a + b, 0) / herds.length, atFloor: herds.filter((h) => h === HERD_FLOOR).length };
+  return { median, mean: herds.reduce((a, b) => a + b, 0) / herds.length };
 }
 
 /** Isolating a processor highlights it; it does not filter. */

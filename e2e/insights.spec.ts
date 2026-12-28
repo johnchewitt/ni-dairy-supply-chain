@@ -13,7 +13,7 @@ const count = (n: number) => n.toLocaleString('en-GB');
 async function open(page: Page, width = 1440) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto('/');
-  await expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3050');
+  await expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3048');
 }
 
 /** What the map is doing about the highlighted processor, for single farms and for the rings. */
@@ -112,7 +112,7 @@ test('the tables give the chart figures and work from the keyboard', async ({ pa
 
   await page.getByTestId('herd-table').locator('summary').press('Enter');
   const step = page.getByTestId('herd-table').getByRole('row').filter({ has: page.getByRole('rowheader', { name: '25–49' }) });
-  await expect(step).toContainText(count(dale.filter((r) => r[5] < 50).length));
+  await expect(step).toContainText(count(dale.filter((r) => r[5] >= 25 && r[5] < 50).length));
 
   await note.getByRole('button', { name: 'Show only these farms' }).press('Enter');
   await expect(page.getByTestId('supplier-totals')).toContainText(`${count(dale.length)} farms`);

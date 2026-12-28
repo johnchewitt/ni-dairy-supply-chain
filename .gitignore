@@ -5,3 +5,4 @@ test-results
 screenshots
 *.tsbuildinfo
 .env*
+scripts/__pycache__

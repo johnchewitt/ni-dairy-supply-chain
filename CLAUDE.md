@@ -4,7 +4,7 @@ Instructions for Claude Code working in this repository. Read ARCHITECTURE.md, D
 
 ## What this is
 
-An interactive demonstrator of the Northern Ireland dairy supply chain and its risks, built by ConsultingWhere. It shows ~3,050 **synthetic** farms, the processor each supplies, and what a plant outage, flood or TB restriction puts at risk. Every screen must carry a visible "SYNTHETIC DATA" badge — this is non-negotiable and must never be removed, hidden behind a toggle, or styled into invisibility. The mocked-data caveat under the header must stay visible too.
+An interactive demonstrator of the Northern Ireland dairy supply chain and its risks, built by ConsultingWhere. It shows 3,048 **synthetic** farms, the processor each supplies, and what a plant outage, flood or TB restriction puts at risk. Every screen must carry a visible "SYNTHETIC DATA" badge — this is non-negotiable and must never be removed, hidden behind a toggle, or styled into invisibility. The mocked-data caveat under the header must stay visible too.
 
 ## Stack (verified December 2026 — do not substitute)
 

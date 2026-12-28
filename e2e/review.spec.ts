@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { collectErrors } from './errors';
 
 const farms = JSON.parse(readFileSync('public/data/farms.json', 'utf8')).rows as string[][];
-const drawn = (page: Page) => expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3050');
+const drawn = (page: Page) => expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3048');
 const chooseDale = (page: Page) => page.getByRole('group', { name: 'Processor' }).getByText('Dale Farm').click();
 const ringed = (page: Page) => page.evaluate(() => window.__demoView!.map!.layers.filter((l) => l.title === 'Chosen site').length);
 
@@ -75,7 +75,7 @@ test('figures and filters are usable while the map code is still downloading', a
     await route.continue();
   });
   await page.goto('/');
-  await expect(page.getByTestId('kpi-farms')).toContainText('3,050');
+  await expect(page.getByTestId('kpi-farms')).toContainText('3,048');
   await expect(page.getByText('Loading the map', { exact: true })).toBeVisible();
   release();
   await drawn(page);
@@ -85,7 +85,7 @@ test('if the map code cannot be downloaded the rest still works and Retry reload
   await page.route('**/MapContainer-*.js', (route) => route.abort());
   await page.goto('/');
   await expect(page.getByRole('alert')).toContainText('The map stopped working');
-  await expect(page.getByTestId('kpi-farms')).toContainText('3,050');
+  await expect(page.getByTestId('kpi-farms')).toContainText('3,048');
   await page.unroute('**/MapContainer-*.js');
   await page.getByRole('button', { name: 'Retry' }).click();
   await drawn(page);

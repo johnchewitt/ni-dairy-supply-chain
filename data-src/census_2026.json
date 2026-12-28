@@ -1,0 +1,30 @@
+{
+ "source": "DAERA, Agricultural Census in Northern Ireland 2026, data tables",
+ "url": "https://www.daera-ni.gov.uk/publications/agricultural-census-northern-ireland-2026",
+ "tables": "5.5a (farms and cows by herd size), 6.6b (dairy cows by district), 6.3b (dairy-type farms by district)",
+ "herd_bands": [
+  {"min": 1, "max": 9, "farms": 165, "cows": 1059},
+  {"min": 10, "max": 14, "farms": 67, "cows": 780},
+  {"min": 15, "max": 19, "farms": 60, "cows": 1039},
+  {"min": 20, "max": 29, "farms": 117, "cows": 2921},
+  {"min": 30, "max": 39, "farms": 160, "cows": 5589},
+  {"min": 40, "max": 49, "farms": 215, "cows": 9527},
+  {"min": 50, "max": 59, "farms": 207, "cows": 11330},
+  {"min": 60, "max": 69, "farms": 234, "cows": 15121},
+  {"min": 70, "max": 99, "farms": 560, "cows": 46588},
+  {"min": 100, "max": null, "farms": 1263, "cows": 237881}
+ ],
+ "dairy_cows_by_district": {
+  "Antrim and Newtownabbey": 16477, "Armagh Banbridge and Craigavon": 48656, "Belfast": 522,
+  "Causeway Coast and Glens": 45578, "Derry City and Strabane": 28530, "Fermanagh and Omagh": 51647,
+  "Lisburn and Castlereagh": 15902, "Mid and East Antrim": 27295, "Mid Ulster": 45393,
+  "Newry Mourne and Down": 31549, "Ards and North Down": 20286
+ },
+ "dairy_type_farms_by_district": {
+  "Antrim and Newtownabbey": 105, "Armagh Banbridge and Craigavon": 343, "Belfast": null,
+  "Causeway Coast and Glens": 299, "Derry City and Strabane": 189, "Fermanagh and Omagh": 489,
+  "Lisburn and Castlereagh": null, "Mid and East Antrim": 200, "Mid Ulster": 396,
+  "Newry Mourne and Down": 257, "Ards and North Down": 115
+ },
+ "dairy_type_farms_total": 2492
+}

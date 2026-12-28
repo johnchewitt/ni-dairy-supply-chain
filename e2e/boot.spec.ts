@@ -9,7 +9,7 @@ for (const width of [1440, 1024, 390]) {
     await expect(page.getByTestId('synthetic-badge')).toBeVisible();
     await expect(page.getByTestId('caveat')).toContainText('mocked up');
     await expect(page.getByTestId('map-region')).toBeVisible();
-    await expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3050');
+    await expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3048');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);

@@ -16,7 +16,7 @@ const omaghSite = (JSON.parse(readFileSync('public/data/processors.json', 'utf8'
 async function open(page: Page, width = 1440) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto('/');
-  await expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3050');
+  await expect(page.locator('arcgis-map')).toHaveAttribute('data-farm-count', '3048');
 }
 
 /** How many farms the map itself is showing. */
@@ -51,7 +51,7 @@ const choose = (page: Page, testid: string, value: string) =>
 test('filters change the cards, legend and map together, grouped or not', async ({ page }) => {
   const errors = collectErrors(page);
   await open(page);
-  await agree(page, 3050);
+  await agree(page, 3048);
   await processor(page, 'Dale Farm').click();
   const dale = rows.filter((r) => r[7] === 1);
   await agree(page, dale.length);
@@ -65,7 +65,7 @@ test('filters change the cards, legend and map together, grouped or not', async 
   await processor(page, 'Mid Ulster').click();
   await agree(page, big.filter((r) => r[3] === 'Mid Ulster').length);
   await page.getByTestId('clear-all').click();
-  await agree(page, 3050);
+  await agree(page, 3048);
   await expect(page.getByTestId('herd-select')).toHaveJSProperty('value', '');
   await expect(processor(page, 'Dale Farm').locator('calcite-checkbox')).toHaveJSProperty('checked', false);
   expect(errors).toEqual([]);
@@ -86,7 +86,7 @@ test('no matches: every surface says so and offers the way back', async ({ page 
   await expect(page.getByTestId('summary')).toContainText('No farms match');
   await expect(page.getByTestId('panel-insights')).toContainText('No farms match');
   await page.getByTestId('summary').getByRole('button', { name: 'Clear filters' }).click();
-  await agree(page, 3050);
+  await agree(page, 3048);
 });
 
 test('choosing a site on the map lists its farms, and a row goes to the farm', async ({ page }) => {

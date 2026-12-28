@@ -123,7 +123,7 @@ No DOM, no ArcGIS imports — importable by tests, map effects and charts alike.
 
 ## Performance
 
-3,050 points is light for the SDK, so grouping is there for legibility, not speed (see Grouping below). Manual chunk for `@arcgis`; lazy-load the insights charts; target: production bundle boots to interactive map < 4s on mid-range laptop, Lighthouse perf ≥ 80 (map apps won't hit 95 — don't chase it).
+3,048 points is light for the SDK, so grouping is there for legibility, not speed (see Grouping below). Manual chunk for `@arcgis`; lazy-load the insights charts; target: production bundle boots to interactive map < 4s on mid-range laptop, Lighthouse perf ≥ 80 (map apps won't hit 95 — don't chase it).
 
 ## Future seams (do not build now)
 

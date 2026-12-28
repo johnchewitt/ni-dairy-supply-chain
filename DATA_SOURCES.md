@@ -4,11 +4,11 @@ Everything the app consumes, where it came from, and what is synthetic versus pu
 
 ## Headline rule
 
-**Every farm record is synthetic.** The dataset reproduces the published *shape* of the NI dairy sector exactly (totals, distributions, shares) but no row is a real farm, no location is a real holding, and no farm→processor link is a real commercial relationship. The UI must say so on every screen (SYNTHETIC DATA badge) and in every popup ("(synthetic)").
+**Every farm record is synthetic.** The dataset is scaled to published figures for the NI dairy sector (census counts exactly; processor shares to industry estimates and, in part, our judgement) but no row is a real farm, no location is a real holding, and no farm→processor link is a real commercial relationship. The UI must say so on every screen (SYNTHETIC DATA badge) and in every popup ("(synthetic)").
 
 ## Files (ship in /public/data/)
 
-### farms.json  (~3,050 records)
+### farms.json  (3,048 records)
 
 Compact format: `{ cols, processors, floods, rows }` where `rows` is an array of arrays matching `cols`:
 
@@ -18,7 +18,7 @@ Compact format: `{ cols, processors, floods, rows }` where `rows` is an array of
 | lat, lon | number | WGS84; placed on dry land inside real council-district polygons, NOT real holdings |
 | lgd | string | council district (11 LGDs, display names) |
 | dvo | string | nearest DAERA Divisional Veterinary Office area (10) |
-| herd | int | cows; lognormal, calibrated (see below) |
+| herd | int | cows; matches the census count of farms and cows in each size group (see below) |
 | litres | int | annual production; calibrated to 2.80bn total |
 | proc | int | index into `processors` array |
 | plant | string | assigned collection site (nearest site of assigned processor) |
@@ -28,7 +28,7 @@ Compact format: `{ cols, processors, floods, rows }` where `rows` is an array of
 
 ### processors.json / processors.csv
 
-Processor → sites (name, lat, lon) + assumed volume share. Sites are real public plant locations (Artigarvan, Newtownards, Pennybridge Ballymena, Dunmanbridge Cookstown, Omagh, Magheralin) plus two cross-border collection anchors (Tirlán, Aurivo) standing in for ROI processing.
+Processor → sites (name, lat, lon) + the volume share the farms were built to. Sites are real public plant locations (Artigarvan, Newtownards, Pennybridge Ballymena, Dunmanbridge Cookstown, Omagh, Magheralin) plus two cross-border collection anchors (Tirlán, Aurivo) standing in for ROI processing.
 
 ### lgd_simplified.json
 
@@ -46,25 +46,48 @@ Council districts take in Lough Neagh, Lough Erne and some sea loughs, so points
 
 ### assumptions.json
 
-Machine-readable log of every assumption: LGD weights, processor shares, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat. The farm popup and the Sources note read `tb_period` and `tb_incidence_by_dvo` (`pct`, `status`: `cited` or `estimated`) from it, so each TB rate is labelled as a published figure or our estimate. A unit test checks every farm's `tb` against it. The Stage 5 About view will render the whole file. The totals quoted in the Sources note are typed into `SourceNote.tsx`; change them there when recalibrating.
+Machine-readable log of every assumption: farms per district, processor shares and their basis, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat. The farm popup and the Sources note read `tb_period` and `tb_incidence_by_dvo` (`pct`, `status`: `cited` or `estimated`) from it, so each TB rate is labelled as a published figure or our estimate. A unit test checks every farm's `tb` against it. The Stage 5 About view will render the whole file. The totals quoted in the Sources note are typed into `SourceNote.tsx`; change them there when recalibrating.
 
-## Calibration targets (published, December 2026)
+## Calibration targets (checked 28 December 2026)
 
 | Target | Value | Source |
 |---|---|---|
-| Dairy cows (June 2026) | 331,835 | DAERA June Agricultural Census 2026 — https://www.daera-ni.gov.uk/news/results-june-agricultural-census-2026 |
-| Dairy farms | ~3,050; ~40% of herds >100; mean herd 109 follows from cows ÷ farms | 2025 census as reported by the Irish Farmers Journal (not confirmed) |
+| Farms with dairy cows (June 2026) | 3,048, with farms and cows in ten herd-size groups; 1,263 have 100 cows or more | DAERA Agricultural Census 2026 data tables, Table 5.5 |
+| Dairy cows (June 2026) | 331,835, by council district | the same, Table 6.6b |
+| Dairy-type farm businesses by district | 2,492 (Belfast and Lisburn suppressed) | the same, Table 6.3b |
 | Raw milk 2025 | 2.80bn litres | DAERA agricultural incomes 2025 — https://www.daera-ni.gov.uk/news/northern-ireland-agricultural-incomes-2025 |
 | TB annual herd incidence, 12 months to October 2026 | NI 10.01%; Armagh 10.13, Ballymena 8.35, Coleraine 12.14, Dungannon 7.17, Enniskillen 9.24, Londonderry/Strabane 7.96, Mallusk 7.20, Newry 11.26, Newtownards 14.59, Omagh 10.27 | DAERA tuberculosis disease statistics, October 2026 — https://www.daera-ni.gov.uk/sites/default/files/2026-12/Tuberculosis%20-%20monthly%20statistics%20-%20October%202026.pdf |
 | Monthly price/production series (timeline, later stage) | e.g. Apr 2026: 33.45 p/l, 265.85m litres | DAERA milk price & production statistics — https://www.daera-ni.gov.uk/articles/milk-price-quality-and-production-statistics |
 
-### Checked on 27 December 2026
+The census values are typed into `data-src/census_2026.json` from the data tables spreadsheet, downloaded by hand. Publication page: https://www.gov.uk/government/statistics/june-agricultural-and-horticultural-census-northern-ireland-2026
 
-- 331,835 dairy cows and 2.8bn litres in 2025: confirmed on the DAERA pages above.
-- TB: all ten vet-area rates and the NI rate are published figures. In each, new reactor herds ÷ herds tested gives the stated rate, and the areas add up to the NI counts (2,123 of 21,205 herds).
-- Farm count, share of herds over 100 and the district split: **not confirmed**. They are in the 2026 census data tables (Tables 5.5 and 6.6 of the spreadsheet), which DAERA's site does not allow automated tools to fetch. Download it by hand from https://www.daera-ni.gov.uk/publications/agricultural-census-northern-ireland-2026. The Ulster Farmers' Union quotes the 2024 census as 3,133 farms, mean 104.
-- Shipped file: 331,835 cows, 2,799,999,985 litres, mean herd 108.8, 39.6% over 100 cows. 254 farms sit at the generator's 30-cow floor, so the small end of the herd distribution is artificial (the herd chart says so). Median herd 83.
-- District assignment on the full (unsimplified) outlines: 3,048 of 3,050 farms inside their stated district; SYN2624 is 29 m and SYN2924 1 m outside.
+### Processor shares: estimates, not published processor figures
+
+| Processor | Share of milk used | Basis |
+|---|---|---|
+| Lakeland Dairies | 48% | Irish Farmers Journal, 5 December 2026 ("nearly half") |
+| Dale Farm | 35% | the same |
+| Tirlan | 5% | the same (its best estimate) |
+| Strathroy Dairy | 5% | our judgement |
+| Leprino Foods | 5% | our judgement |
+| Aurivo | 1.5% | our judgement |
+| Other/direct | 0.5% | our judgement |
+
+- Farmers Journal: https://www.farmersjournal.ie/more/northern-ireland/tirlan-leads-on-five-year-average-in-ni-943090
+- A cross-check, older and in ranges: the Competition and Markets Authority's Lakeland/LacPatrick decision (2016 to mid-2018 buying shares: Lakeland with LacPatrick 40–50%, Dale Farm 30–40%, Glanbia Cheese, now Leprino, 10–20%, Strathroy 5–10%, Aurivo 0–5%) — https://assets.publishing.service.gov.uk/media/5c8bd895ed915d07ac4242b5/Lakeland_LacPatrick_-_full_text_decision.pdf. Our 5% for Leprino is below that range.
+- Dale Farm reported 1,235 Northern Ireland suppliers for the year to March 2025 (https://www.farmersjournal.ie/dale-farm-net-assets-top-175m-894087). The data gives it 1,225 farms.
+- Farm counts for the other processors follow from the shares and are not evidence of anything.
+
+### What is modelled
+
+- Each farm's position, herd size within its census group, milk volume and processor.
+- Farm numbers by district: Table 6.3b scaled up to 3,048, with Belfast and Lisburn split by cows.
+- The census counts farms with dairy cows. Some, especially the 165 with under 10 cows, may not sell milk; here every farm supplies a processor.
+- Milk a cow varies around the average of 8,438 litres that the two totals give.
+
+### Shipped file
+
+3,048 farms, 331,835 cows, 2.80bn litres, mean herd 109, median 84. District assignment and water checks are covered by the unit tests and the notes above.
 
 ## Processor site positions
 
@@ -85,8 +108,8 @@ The two cross-border points (Tirlán 54.210, -6.900; Aurivo 54.780, -7.550) are 
 
 | Assumption | Replace with |
 |---|---|
-| LGD distribution of dairy farms | DAERA census LGD/DEA table (open data) |
-| Processor volume shares (Lakeland 42, Dale Farm 30, Strathroy 10, Tirlán 6, Leprino 5, Aurivo 4, Other 3) | Purchaser returns / processor data under agreement |
+| Farm numbers by district, and positions within a district | DAERA census DEA or ward tables |
+| Processor volume shares (estimates above) | Purchaser returns / processor data under agreement |
 | Farm→processor assignment (gravity model) | Real supplier lists from participating processors |
 | Flood corridors (3 illustrative polylines) | DfI Rivers flood maps |
 | Farm TB area (nearest approximate office point) | DAERA Divisional Veterinary Office boundaries |
@@ -97,4 +120,10 @@ Processor supplier locations and routes (data-sharing agreement); DAERA dairy re
 
 ## Regeneration
 
-`scripts/generate-farms.py` (seed 42) builds the dataset, processors and assumptions files. It needs the fuller district outline from https://github.com/martinjc/UK-GeoJSON (`json/administrative/ni/lgd.json`). Run it, then `scripts/keep-farms-on-land.py`; the commands are at the top of the script. The list of ids seen on water holds only while farm positions are unchanged (same seed, farm count and district split), so repeat that visual check after changing any of those. Then run the unit tests, which assert the totals above, each farm's TB rate and each farm's nearest site.
+Three scripts, run in this order from the repository root; the commands are at the top of each.
+
+1. `scripts/generate-farms.py` (seed 42) places the farms. It needs the fuller district outline from https://github.com/martinjc/UK-GeoJSON (`json/administrative/ni/lgd.json`).
+2. `scripts/keep-farms-on-land.py` moves farms off water.
+3. `scripts/calibrate-to-census.py` sets the farm count, herd sizes, district cow totals, milk and processors, keeping the checked positions and adding 228 beside existing farms. It will not run twice on the same files.
+
+The list of ids seen on water in step 2 holds only while step 1's positions are unchanged. Step 3's added farms sit 60 to 150 m from existing ones and are checked against the land outline, not by eye. Then run the unit tests, which assert the census figures, the shares, each farm's TB rate and each farm's nearest site.

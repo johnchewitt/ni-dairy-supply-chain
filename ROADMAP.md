@@ -64,6 +64,8 @@ ECharts theme from tokens; `useEChart` hook; processor share bars + herd histogr
 
 Still not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score. Carry forward: the 2026 farm count and district split, the ConsultingWhere logo, and a herd distribution without the pile-up at 30 cows (254 farms, 8%).
 
+**Data recalibration (28 December 2026).** Farms now match the June 2026 census data tables: 3,048 farms with dairy cows, the farms and cows in each herd-size group, and cows by district. Processor shares moved from our assumptions (42/30/10/6/5/4/3) to Irish Farmers Journal estimates for Lakeland, Dale Farm and Tirlan (48/35/5) and our judgement for the rest. The 30-cow floor is gone. This closes the Stage 3 carry-forward notes on the farm count, district split and herd distribution. The ConsultingWhere logo is still outstanding.
+
 ## Stage 4 — Scenario engine + impact
 
 `scenario/engine.ts` pure functions + exhaustive unit tests; scenarioStore; Scenarios UI (kind selector; plant / corridor / DVO pickers); FeatureEffect highlighting (affected vivid, rest dimmed); impact readout in InsightsPanel (litres/yr at risk, % of pool, farms, by-processor bars); KPI "% at risk" card activates.
