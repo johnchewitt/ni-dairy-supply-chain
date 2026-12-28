@@ -121,6 +121,8 @@ Responsive audit (390px → 4k); keyboard + screen-reader pass (focus order, ari
 
 **Gate adds:** the full e2e pack green on both engines; a cold `npm ci && npm run build && npm run preview` on a clean clone works from the README alone.
 
+**Stage 6 status (28 December 2026):** built, with two gate items not met. Done: layouts checked from 320px to 3840px; keyboard focus, map name and overlay behaviour fixed; reduced motion; layout shift on load removed (CLS 0.30 to 0.001); "Show on map" zooms to the affected farms; README quickstart and limits. Lighthouse accessibility 100. No manual `@arcgis` chunk: tried, it raised the first download from 821 KB to 3,785 KB gzipped, because it pulls in code that otherwise loads only when used (the map screen is already a separate lazy chunk). Not met: Lighthouse performance 49 desktop and 50 mobile against 80 (measured with no graphics card); the browser pack has run in Chromium only, with a partial WebKitGTK check by hand. The workflow that would run both engines has not been run.
+
 ## Out of scope for the demonstrator (later phase)
 
 Real supplier data + auth tiers; road-network routing; live DAERA feeds; multi-sector replication (beef, eggs, horticulture); API backend. The seams for all of these are named in ARCHITECTURE.md — build to the seam, not past it.

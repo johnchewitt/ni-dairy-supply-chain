@@ -4,23 +4,61 @@
 
 Live site: https://johnchewitt.github.io/ni-dairy-supply-chain/
 
-This is Stages 0 to 5 of 7: the map, filters, headline figures, supplier list, charts, what-if scenarios (a site closed, a flood, a TB area) with every choice of each kind ranked, a TB risk view, DAERA's monthly milk price and volume since 2000, a calculator for what a price change means for one herd, and About and Data pages. Hardening is still to come (see ROADMAP.md). Choose a processor in the map key, or its bar in the charts, to highlight it. The **Sources** button under the header says which figures are published and which are invented.
+The demonstrator has the map, filters, headline figures, farm list, charts, what-if scenarios (a site closed, a flood, a TB area) with every choice of each kind ranked, a TB risk view, DAERA's monthly milk price and volume since 2000, a calculator for what a price change means for one herd, and About and Data pages. Choose a processor in the map key, or its bar in the charts, to highlight it. The **Sources** button under the header says which figures are published and which are invented.
 
-Nearby farms are grouped into rings that show how many there are and which processors they supply. Untick "Group farms" or zoom in to see individual farms. The map needs a browser with WebGL 2.
+Nearby farms are grouped into rings that show how many there are and which processors they supply. Untick "Group farms" or zoom in to see individual farms.
 
-## Run it
+## Quickstart
 
-Needs Node 22.
+You need Node 22, an internet connection, and a browser with WebGL 2.
 
-    npx npm@11 ci
-    npm run dev        # open the address it prints
+    npm ci
+    npm run build
+    npm run preview
+
+Open the address that the last command prints (normally http://localhost:4173).
+
+To work on the code, use `npm run dev`. If npm stops with an `edgesOut` error while adding a package, use `npx npm@11 install`.
+
+## Publishing
+
+`npm run build` writes a static site to `dist/`, which any web server can host. There is no back end. A push to `main` on GitHub builds it and publishes it to GitHub Pages (`.github/workflows/deploy.yml`).
 
 ## Checks
 
-`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-Browser tests: run `npx playwright install chromium` once, then `npm run build && npm run test:e2e`.
+    npm run typecheck
+    npm run lint
+    npm test
 
-A push to `main` builds the app and publishes it to GitHub Pages.
+Browser tests run against the built app. Install the two browser engines once, then run them:
+
+    npx playwright install chromium webkit
+    npm run build
+    npm run test:e2e
+
+Add `-- --project=chromium` to use one engine. The **Browser tests** workflow on GitHub runs both, for pull requests and for pushes to any branch except `main`.
+
+## Demonstrator limits
+
+The data and the model:
+
+- Farms, herd sizes, milk volumes and supply links are synthetic. Processor shares are estimates, not figures from the processors.
+- Collection sites are placed from public addresses and should be confirmed before any commercial use (see `DATA_SOURCES.md`). The two cross-border points are not real sites.
+- "Site closed" assumes no rerouting and no spare capacity elsewhere.
+- "Flood" takes farms within 6 km of a rough line along a river. It is not a flood map and says nothing about road closures.
+- "TB area" puts each farm with the nearest of ten approximate office points, not a mapped boundary, and uses the area's average rate.
+- The milk price and volume are a copy of DAERA's release of 3 December 2026 and do not update by themselves.
+- The calculator shows milk income, not profit, and is not a forecast.
+
+The app:
+
+- It needs the internet. The map library fetches some of its files from Esri, and the basemaps come from Esri and OpenStreetMap.
+- The first visit downloads about 3 MB and is slow to become responsive on weak hardware. Lighthouse 13 on a test machine with two processors and no graphics card scored performance 49 (desktop) and 50 (mobile), below the target of 80; accessibility and best practices scored 100. It has not been measured on an ordinary laptop or phone.
+- The browser tests have run in Chromium only. The WebKit engine was spot-checked with WebKitGTK on Linux, which is not Safari. Firefox, a real phone and a screen reader have not been tried.
+- Single farms cannot be picked on the map with the keyboard; use the farm list. The map's own zoom buttons and popups still animate when reduced motion is asked for.
+- Layouts are designed for screens 390 pixels wide and up. Narrower screens work but are crowded. On a 4K screen with no display scaling the text is small; zoom the browser.
+- Collection site markers can cover affected farms.
+- The ConsultingWhere logo has not been supplied, so the name shows as text.
 
 ## Data and attribution
 

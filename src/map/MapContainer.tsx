@@ -12,12 +12,13 @@ import type { MapElement } from './types';
 import { useBasemap } from './useBasemap';
 import { useFarmSelection } from './useFarmSelection';
 import { useFloodBand } from './useFloodBand';
+import { useFrameImpact } from './useFrameImpact';
 import { useClosedSite } from './useClosedSite';
 import { useHighlight } from './useHighlight';
 import { useMapLayers } from './useMapLayers';
 import { usePopupOpen } from './usePopupOpen';
 import { useSiteHighlight } from './useSiteHighlight';
-import { useViewPadding } from './useViewPadding';
+import { useSideways, useViewPadding } from './useViewPadding';
 
 // The starting view is defined once, outside the component. A new array on each render would
 // make React apply it again and move the map away from where the user left it.
@@ -27,7 +28,19 @@ const WEB_MERCATOR = SpatialReference.WebMercator;
 // Standard web map zoom levels, set up front. The basemap arrives after the view, and until then
 // there would be no levels to zoom to.
 // The cast is needed because the type asks for read-only properties that the view fills in.
-const CONSTRAINTS = { lods: TileInfo.create({ spatialReference: WEB_MERCATOR }).lods } as MapElement['constraints'];
+const LODS = TileInfo.create({ spatialReference: WEB_MERCATOR }).lods;
+const CONSTRAINTS = { lods: LODS, snapToZoom: true } as MapElement['constraints'];
+// Whole zoom levels double each time, too coarse for a map a couple of hundred pixels high.
+const SIDEWAYS_CONSTRAINTS = { lods: LODS, snapToZoom: false } as MapElement['constraints'];
+
+const MAP_ARIA = { label: 'Map of dairy farms (synthetic). Arrow keys move the map; plus and minus zoom.' };
+
+/** The focus ring belongs to keyboard users. The browser knows which they are, but only inside the map's own parts. */
+function showKeyFocus(map: MapElement) {
+  const inner = map.shadowRoot?.activeElement;
+  // Only the map surface itself: links and buttons inside the map draw their own ring.
+  map.toggleAttribute('data-keyfocus', inner?.getAttribute('role') === 'application' && inner.matches(':focus-visible'));
+}
 
 const NO_WEBGL = 'This browser cannot draw the map because 3D graphics (WebGL 2) is switched off or not supported. Turn on hardware acceleration, or try another browser or device.';
 
@@ -49,13 +62,15 @@ function LiveMap() {
   const [ready, setReady] = useState(false);
   const [failure, setFailure] = useState('');
   const { status, data, error, load } = useDataStore();
-  useViewPadding(ref, ready);
+  const sideways = useSideways();
+  const { padding, toolsOffset } = useViewPadding(ref, ready);
   const drawing = useMapLayers(ref, ready, data);
   useFarmSelection(ref, ready && drawing === 'drawn');
   useSiteHighlight(ref, ready && drawing === 'drawn');
   useHighlight(ref, ready && drawing === 'drawn');
   useClosedSite(ref, ready && drawing === 'drawn');
   useFloodBand(ref, ready && drawing === 'drawn');
+  useFrameImpact(ref, drawing === 'drawn');
   const notice = useBasemap(ref, ready);
   const popupOpen = usePopupOpen(ref, ready);
 
@@ -63,8 +78,12 @@ function LiveMap() {
     <div className="map-root" data-ready={ready} data-popup={popupOpen}>
       <arcgis-map
         ref={ref}
+        aria={MAP_ARIA}
+        padding={padding}
+        onFocus={(e) => showKeyFocus(e.currentTarget)}
+        onBlur={(e) => e.currentTarget.removeAttribute('data-keyfocus')}
         spatialReference={WEB_MERCATOR}
-        constraints={CONSTRAINTS}
+        constraints={sideways ? SIDEWAYS_CONSTRAINTS : CONSTRAINTS}
         center={START_CENTRE}
         scale={START_SCALE}
         onarcgisViewReadyChange={() => {
@@ -74,7 +93,7 @@ function LiveMap() {
         }}
         onarcgisViewReadyError={() => setFailure('The map could not start. Check the connection and that this browser supports WebGL 2.')}
       >
-        <div slot="bottom-right" className="map-tools">
+        <div slot="bottom-right" className="map-tools" style={{ marginRight: toolsOffset }}>
           <HomeButton map={ref} />
           <arcgis-zoom />
         </div>

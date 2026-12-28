@@ -49,6 +49,7 @@ function Timeline() {
       <div className="timeline__head">
         <h2>NI milk price and production <span className="kind" data-kind="Published">Real DAERA figures</span></h2>
         {file.status === 'ready' && <Latest series={file.data} />}
+        {file.status === 'loading' && <p className="timeline__latest" role="status">Loading milk price data</p>}
         <div className="timeline__controls">
           {charted && (
             <div role="group" aria-label="Years shown" className="timeline__ranges">
@@ -65,14 +66,18 @@ function Timeline() {
           </button>
         </div>
       </div>
-      {file.status === 'loading' && <p className="timeline__wait" role="status">Loading milk price data</p>}
       {file.status === 'error' && <ErrorState title="Milk price data unavailable" cause={file.error} onRetry={retry} />}
-      {charted && file.status === 'ready' && (
-        <ErrorBoundary label="The timeline">
-          <Suspense fallback={<LoadingState label="Loading the chart" />}>
-            <TimelineCharts points={points} />
-          </Suspense>
-        </ErrorBoundary>
+      {/* Holds its height from the start, so the map does not move when the figures arrive. */}
+      {charted && file.status !== 'error' && (
+        <div className="timeline__plot">
+          {file.status === 'ready' && (
+            <ErrorBoundary label="The timeline">
+              <Suspense fallback={<LoadingState label="Loading the chart" />}>
+                <TimelineCharts points={points} />
+              </Suspense>
+            </ErrorBoundary>
+          )}
+        </div>
       )}
     </footer>
   );

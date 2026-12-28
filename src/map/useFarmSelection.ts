@@ -3,6 +3,7 @@ import type FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
 import FeatureFilter from '@arcgis/core/layers/support/FeatureFilter.js';
 import type FeatureLayerView from '@arcgis/core/views/layers/FeatureLayerView.js';
 import { useEffect, type RefObject } from 'react';
+import { reducedMotion } from '../app/reducedMotion';
 import { useDataStore } from '../state/dataStore';
 import { useFilterStore } from '../state/filterStore';
 import { useUiStore } from '../state/uiStore';
@@ -66,7 +67,7 @@ export function useFarmSelection(ref: RefObject<MapElement | null>, drawn: boole
       const feature = features[0];
       if (!feature?.geometry) return;
       // Another choice can interrupt the move, which is harmless.
-      await view.goTo({ target: feature.geometry, zoom: FARM_ZOOM }).catch(() => undefined);
+      await view.goTo({ target: feature.geometry, zoom: FARM_ZOOM }, { animate: !reducedMotion() }).catch(() => undefined);
       await view.openPopup({ features: [feature], location: feature.geometry as Point });
     });
   }, [ref, focus]);

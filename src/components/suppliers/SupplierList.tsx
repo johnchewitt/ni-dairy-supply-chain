@@ -5,6 +5,7 @@ import { listFarms, selectKpis, SORTS, type SortId } from '../../state/selectors
 import { useUiStore } from '../../state/uiStore';
 import { useFilteredFarms } from '../../state/useFilteredFarms';
 import { EmptyState } from '../common/States';
+import { focusToggle } from '../nav/focusToggle';
 
 const PAGE = 50;
 
@@ -12,6 +13,7 @@ const PAGE = 50;
 export function SupplierList() {
   const filters = useFilterStore((s) => s.filters);
   const focusFarm = useUiStore((s) => s.focusFarm);
+  const narrow = useUiStore((s) => s.narrow);
   const farms = useFilteredFarms();
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<SortId>('id');
@@ -43,7 +45,7 @@ export function SupplierList() {
       <ul data-testid="supplier-rows">
         {found.slice(0, limit).map((f) => (
           <li key={f.id}>
-            <button type="button" onClick={() => focusFarm(f.id)}>
+            <button type="button" onClick={() => { focusFarm(f.id); if (narrow) focusToggle('insights'); }}>
               <span><b>{f.id}</b> {f.lgd}</span>
               <span>{formatCount(f.herd)} cows · {formatLitres(f.litres)} · {f.km === null ? 'no site' : formatKm(f.km)}</span>
             </button>

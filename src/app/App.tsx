@@ -29,6 +29,8 @@ export function App() {
   const loaded = useDataStore((s) => s.status === 'ready');
   const matching = useFilteredFarms().length;
   const dialog = useUiStore((s) => s.dialog);
+  // A panel over the map on a phone: nothing behind it can be tabbed to or read out.
+  const covered = useUiStore((s) => s.narrow && (s.open.filters || s.open.insights));
 
   useEffect(() => {
     void useDataStore.getState().load();
@@ -50,7 +52,7 @@ export function App() {
       <Caveat />
       <NavRail />
       <main className="stage">
-        <section className="map-region" data-testid="map-region" aria-label="Map">
+        <section className="map-region" data-testid="map-region" aria-label="Map" inert={covered}>
           <ErrorBoundary label="The map" onRetry={reload}>
             <Suspense fallback={<div className="map-overlay"><LoadingState label="Loading the map" /></div>}>
               <MapContainer />
@@ -58,7 +60,7 @@ export function App() {
           </ErrorBoundary>
         </section>
         <FilterPanel />
-        <div className="stage__centre">
+        <div className="stage__centre" inert={covered}>
           <KpiCards />
           <FilterSummary />
           <ScenarioSummary />

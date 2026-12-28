@@ -17,7 +17,9 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .sources :is(p, ul) { margin: 6px 0 0; }
 .sources ul { padding-left: 18px; }
 .sources a { color: var(--cyan-400); overflow-wrap: anywhere; }
-.sources__close { margin-top: 14px; padding: 8px 16px; background: var(--emerald-deep); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 6px; font: 600 13px var(--font-body); cursor: pointer; }
+.sources form { position: sticky; bottom: -18px; margin: 8px 0 -18px; padding: 8px 0 12px; background: var(--bg-surface); }
+.sources { scroll-padding-bottom: 64px; }
+.sources__close { padding: 8px 16px; background: var(--emerald-deep); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 6px; font: 600 13px var(--font-body); cursor: pointer; }
 .map-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .map-home { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; background: var(--bg-raised); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 4px; cursor: pointer; }
 .map-home:hover { color: var(--cyan-400); }
@@ -28,11 +30,13 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .splash .brand-logo { height: 48px; }
 .wordmark { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -0.02em; color: var(--emerald-400); }
 .badge { font: 600 11px var(--font-mono); letter-spacing: 0.08em; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+/* Room is kept for the menu and rail before they are ready, so nothing slides sideways. */
+.header calcite-dropdown { display: inline-flex; flex-shrink: 0; min-width: 32px; }
 .views { margin-left: auto; display: flex; border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden; }
 .views button { background: transparent; color: var(--text-2); border: 0; padding: 7px 12px; font: 600 12px var(--font-body); }
 .views button[aria-pressed='true'] { background: var(--emerald-deep); color: var(--text-1); }
 
-.rail { grid-row: 3 / 5; display: flex; background: var(--bg-surface); border-right: 1px solid var(--hairline); }
+.rail { grid-row: 3 / 5; min-width: 49px; display: flex; background: var(--bg-surface); border-right: 1px solid var(--hairline); }
 .stage { position: relative; display: flex; justify-content: space-between; min-height: 0; overflow: hidden; }
 .map-region { position: absolute; inset: 0; }
 .stage__centre { position: relative; z-index: 1; flex: 1; min-width: 0; pointer-events: none; }
@@ -63,7 +67,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .timeline__ranges { display: flex; gap: 2px; }
 .timeline__ranges button { min-height: 24px; padding: 2px 8px; background: none; border: 1px solid var(--hairline); border-radius: 6px; color: var(--text-2); font: 600 11px var(--font-body); cursor: pointer; }
 .timeline__ranges button[aria-pressed='true'] { background: var(--emerald-deep); color: var(--text-1); border-color: var(--emerald-400); }
-.timeline__wait { margin: 2px 0; }
+.timeline__plot { min-height: 124px; }
 .timeline .state { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: none; padding: 4px; }
 .timeline__row { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; font-size: 11px; }
 .timeline__chart--price { height: 56px; }
@@ -105,6 +109,8 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 }
 
 .map-root, .map-root arcgis-map { position: absolute; inset: 0; }
+/* The map takes keyboard focus for panning, so it says when it has it. */
+.map-root arcgis-map[data-keyfocus]::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--cyan-400); pointer-events: none; }
 .map-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .map-overlay .state { background: var(--glass); border: 1px solid var(--hairline); border-radius: 10px; pointer-events: auto; }
 .map-overlay:empty { display: none; }
@@ -193,6 +199,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 @media (max-width: 899px) {
   .kpi strong { font-size: 18px; }
   .timeline { padding: 6px 10px; }
+  .timeline__latest { flex-basis: 100%; }
   .timeline__row { grid-template-columns: 1fr; }
   .timeline__row > span { margin-top: 2px; }
   .legend { margin: auto auto 80px 8px; }
@@ -209,6 +216,7 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
   .timeline { padding: 2px 12px; }
   .timeline__chart--price { height: 40px; }
   .timeline__chart--production { height: 52px; }
+  .timeline__plot { min-height: 92px; }
 }
 
 /* Stage 4: scenarios. */
@@ -270,6 +278,9 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 /* Price calculator. Boxes are 16px so that phones do not zoom in when one is chosen. */
 .calc__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
 .calc__field { display: flex; flex-direction: column; gap: 3px; }
+/* Three shared rows, so a label that wraps does not push its box below its neighbours. */
+.calc__fields > .calc__field { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 3px; }
+.calc__fields > .calc__field label { align-self: end; }
 .calc__field label, .calc__change legend { font-weight: 600; }
 .calc__field input { width: 100%; min-width: 0; min-height: 40px; padding: 6px 10px; background: var(--bg-raised); color: var(--text-1); border: 1px solid var(--text-2); border-radius: 6px; font: 500 16px var(--font-mono); }
 .calc__field input[aria-invalid='true'] { border-color: var(--risk); }
@@ -301,3 +312,8 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .calc__result dt { color: var(--text-2); }
 .calc__result dd { margin: 0; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .calc__caveat { color: var(--text-2); font-size: 12px; }
+
+/* The latest figures run to two lines on a phone: keep both while they load. */
+@media (max-width: 480px) {
+  .timeline__latest { min-height: 36px; }
+}

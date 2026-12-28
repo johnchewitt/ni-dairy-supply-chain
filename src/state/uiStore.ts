@@ -31,6 +31,9 @@ interface UiState {
   focus: { id: string } | null;
   focusFarm: (id: string) => void;
   showMap: () => void;
+  /** Asks the map to frame the farms a scenario touches. A new object each time. */
+  frameImpact: object | null;
+  showImpact: () => void;
   reset: () => void;
   /** The processor picked out on the map and charts, or null. It highlights; it does not filter. */
   iso: number | null;
@@ -92,5 +95,7 @@ export const useUiStore = create<UiState>((set) => ({
   // On a phone the list covers the map, so it closes to show the farm.
   focusFarm: (id) => set((s) => ({ focus: { id }, open: s.narrow ? { ...s.open, filters: false, insights: false } : s.open })),
   showMap: () => set((s) => ({ open: { ...s.open, filters: false, insights: false } })),
+  frameImpact: null,
+  showImpact: () => set((s) => ({ frameImpact: {}, open: { ...s.open, filters: false, insights: false } })),
   reset: () => set((s) => ({ open: defaultOpen(s.narrow) })),
 }));

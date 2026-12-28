@@ -19,7 +19,7 @@ export function ScenarioPanel() {
   const filtered = isFiltered(useFilterStore((s) => s.filters));
   const clearFilters = useFilterStore((s) => s.clearAll);
   const narrow = useUiStore((s) => s.narrow);
-  const showMap = useUiStore((s) => s.showMap);
+  const showImpact = useUiStore((s) => s.showImpact);
   const impact = useImpact();
 
   if (status === 'loading') return <LoadingState label="Loading the scenarios" />;
@@ -37,7 +37,7 @@ export function ScenarioPanel() {
       {scenario.kind !== 'none' && <ScenarioRanking data={data} kind={scenario.kind} filtered={filtered} />}
       {scenario.kind !== 'none' && (
         <div className="scenario__actions">
-          {narrow && impact && <button type="button" onClick={() => { showMap(); focusSoon('scenario-details'); }}>Show on map</button>}
+          {narrow && impact && <button type="button" onClick={() => { showImpact(); focusSoon('scenario-details'); }}>Show on map</button>}
           <button type="button" onClick={() => { clear(); focusSoon('scenario-outage'); }}>Clear scenario</button>
         </div>
       )}
