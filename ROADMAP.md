@@ -113,6 +113,8 @@ Changes from the plan: brushing was replaced by three range buttons (2 years, 5 
 
 Not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score.
 
+**Added after Stage 5 (28 December 2026): price calculator.** "What does 1p a litre mean for me?" beside the price figures. A farmer enters cows, and may change the yield, the starting price and the size and direction of the change. It shows the change in milk income a year and in an average month. It is income, not profit, and not a forecast; nothing typed is saved or sent. Stage 6 should include it in the cross-browser, keyboard and screen-reader checks.
+
 ## Stage 6 — Hardening, polish, handover
 
 Responsive audit (390px → 4k); keyboard + screen-reader pass (focus order, aria on custom panels, Calcite handles most); `prefers-reduced-motion`; performance pass (manual chunks, lazy insights, bundle report); full Playwright pack across Chromium + WebKit; Lighthouse ≥ 80 perf / ≥ 95 a11y; README quickstart; deploy artefact (`npm run build` output verified under `npm run preview` and hosting target).

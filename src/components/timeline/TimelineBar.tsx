@@ -33,6 +33,7 @@ const RANGES = [{ years: 2, label: '2 years' }, { years: 5, label: '5 years' }, 
 /** Northern Ireland's real milk price and volume, month by month. */
 function Timeline() {
   const [file, retry] = useDataFile('milk_series.json', milkSeriesSchema, 'milk price data');
+  const openDialog = useUiStore((s) => s.openDialog);
   // Phones and short screens start with the latest figures only, so the map keeps its room.
   const compact = useMediaQuery('(max-width: 899px), (max-height: 759px)');
   const [asked, setAsked] = useState<boolean | null>(null);
@@ -56,6 +57,9 @@ function Timeline() {
               ))}
             </div>
           )}
+          <button type="button" className="link-button" data-testid="calculator-open" aria-haspopup="dialog" onClick={() => openDialog('calculator')}>
+            What does 1p a litre mean for me?
+          </button>
           <button type="button" className="link-button" data-testid="timeline-chart-toggle" aria-expanded={charted} onClick={() => setAsked(!charted)}>
             {charted ? 'Hide chart' : 'Show chart'}
           </button>

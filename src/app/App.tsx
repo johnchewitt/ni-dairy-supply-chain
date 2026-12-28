@@ -68,7 +68,7 @@ export function App() {
       </main>
       <TimelineBar />
       {dialog && (
-        <ErrorBoundary label={dialog === 'about' ? 'About' : 'Data'} onRetry={reload}>
+        <ErrorBoundary label={{ about: 'About', data: 'Data', calculator: 'The calculator' }[dialog]} onRetry={reload}>
           <Suspense fallback={null}>
             <InfoDialog name={dialog} />
           </Suspense>

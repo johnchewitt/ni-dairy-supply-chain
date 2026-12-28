@@ -66,6 +66,8 @@ The monthly volumes add to 2.82bn litres for 2025; the farms are calibrated to t
 
 To refresh after a new release: download the spreadsheet from DAERA by hand, run `python3 -I scripts/build-milk-series.py <spreadsheet.xlsx> <release date>`, then `python3 -I scripts/check-price-history.py`, and copy its figures into `outlook_note`. Then run the unit tests, which assert published values from the release named above; update them with the new one.
 
+The price calculator starts from the latest month's price and from a yield of 8,400 litres a cow: the farms' 2.80bn litres over 331,835 cows, to the nearest 100. It is worked out from the data, not typed in, and the farmer can change both. The two totals come from different years (2025 milk, June 2026 cows), so it is a starting point, not a published yield.
+
 ### provenance.json
 
 The list shown by the Data button: `datasets[]` of `name`, `kind` (`Synthetic`, `Published`, `Estimate`, `Approximate` or `Illustrative`), `what`, `source`, optional `url`, `as_of`. Typed by hand. Keep it in step with this file.

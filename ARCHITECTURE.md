@@ -35,6 +35,7 @@ src/
     kpi/          KpiCards, KpiCard
     timeline/     TimelineBar, TimelineCharts
     info/         About and Data dialogs, milk tables
+    calculator/   what a price change means for one herd
     legend/       map key: processors, or TB classes
     insights/     InsightsPanel, charts/
     common/       LoadingState, ErrorState, EmptyState, Panel
@@ -124,6 +125,7 @@ impact(shownFarms, scenario, allLitres): Impact | null
 - Files the map does not need are read by `data/useDataFile.ts` when first shown: fetched once, checked with zod, kept, with its own error and Retry. A fault in one cannot stop the map.
 - `TimelineBar` shows the latest month as text. `TimelineCharts` (two line charts on one time line, one scale each) loads only when the chart is on screen; below 900px wide or 760px high the chart starts closed, so phones do not download the charting code on arrival.
 - About and Data are one native `<dialog>` (`components/info/InfoDialog.tsx`), loaded on first use. About renders `assumptions.json` whole.
+- The price calculator uses the same dialog. Its sums are pure functions in `data/calculator.ts`; what is typed stays in `state/calculatorStore.ts`, in memory only. The starting price is the latest month in `milk_series.json`; the starting yield is the farm data's litres divided by its cows, to the nearest 100.
 
 ## Error / loading / empty strategy
 

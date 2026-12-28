@@ -87,7 +87,7 @@ Full-viewport app, map always the primary focus:
 - **Filter panel** (own `Panel` component, left, collapsible, 300px at 1200px and wider, 240px from 900–1199px): processor, council district, herd-size band, DVO; Clear all.
 - **Map** (centre, full bleed): `<arcgis-map>`; attribution bottom-right; legend bottom-left.
 - **KPI cards** (floating over map, top): farms · cows · litres · % at risk (scenario-aware).
-- **Timeline bar** (bottom, collapsible): the latest DAERA milk price and volume as text, with two monthly charts under it (about 170px in all). Below 900px wide or 760px high the charts start closed.
+- **Timeline bar** (bottom, collapsible): the latest DAERA milk price and volume as text, with two monthly charts under it (about 170px in all). Below 900px wide or 760px high the charts start closed. A link beside the figures opens the price calculator (added 28 December 2026).
 - **Insights panel** (own `Panel` component, right, collapsible, 340px at 1200px and wider, 260px from 900–1199px): charts + scenario impact.
 - Responsive: below 900px the side panels become full-height overlays toggled from the rail; KPI cards collapse to a horizontal scroll strip; map keeps ≥55vh. The product name stays in the header; the view switcher moves into the overflow menu. Narrowing the screen closes both overlays; widening restores the panels.
 

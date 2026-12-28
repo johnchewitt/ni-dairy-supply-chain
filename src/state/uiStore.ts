@@ -6,7 +6,7 @@ export type SidePanelName = Exclude<PanelName, 'timeline'>;
 export type InsightsTab = 'charts' | 'farms' | 'scenario';
 /** What the farm colours show: who each farm supplies, or the TB rate of its vet area. */
 export type MapView = 'chain' | 'tb';
-export type InfoDialogName = 'about' | 'data';
+export type InfoDialogName = 'about' | 'data' | 'calculator';
 
 interface UiState {
   narrow: boolean;
