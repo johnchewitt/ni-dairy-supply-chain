@@ -89,6 +89,14 @@ The census values are typed into `data-src/census_2026.json` from the data table
 
 3,048 farms, 331,835 cows, 2.80bn litres, mean herd 109, median 84. District assignment and water checks are covered by the unit tests and the notes above.
 
+## What the scenarios assume
+
+| Scenario | Farms counted | What it does not do |
+|---|---|---|
+| Site closed | Those assigned to that site (their processor's nearest) | No rerouting or spare capacity; real collection depends on product and capacity, so these are the roughest figures |
+| Flood | Those within 6 km of a rough line along the river | Not a flood map; says nothing about roads actually closing |
+| TB area | Those in that DVO area | Not lost milk: DAERA says a restricted herd can still sell pasteurised milk, except from reactors (https://www.daera-ni.gov.uk/articles/tb-dairy-herds). The expected-breakdown count applies the area's rate for all cattle herds to these farms |
+
 ## Processor site positions
 
 Checked on 27 December 2026. Rounded to three decimal places; none is surveyed.

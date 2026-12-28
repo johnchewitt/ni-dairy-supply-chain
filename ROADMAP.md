@@ -72,6 +72,14 @@ Still not verified: a real phone or tablet, Safari, Firefox, a screen reader, a 
 
 **Gate adds:** scenario numbers in panel, KPI card and map tooltip all derive from `impact()` (spot-check one plant outage by hand against the CSV); engine coverage ~100% branches; e2e runs one scenario end-to-end.
 
+**Stage 4 status (28 December 2026):** built. "Scenarios" in the rail opens a third view in the Insights panel: a collection site closed, a flood corridor or a TB vet area. Affected farms glow and the rest fade; farms are drawn singly while a scenario is on, because a ring cannot show which of its farms are touched. The "At risk" card, a banner over the map, the panel and farm popups all come from `impact()`.
+
+How scenarios and filters combine: filters decide which farms are counted. The card and banner give the share of the milk shown; the panel also gives the share of all milk. Highlighting a processor narrows which farms glow and leaves the figures alone.
+
+Gate: engine coverage 100% of branches; browser tests run a site closure end to end; all 21 scenarios recalculated from the CSV and matched to the litre.
+
+Limits to keep in mind: a site closure assumes each farm supplies its processor's nearest site and nothing can be rerouted; flood corridors are rough lines, not flood maps; a TB area shows milk exposed, not lost.
+
 ## Stage 5 — TB risk view + timeline
 
 View switcher live: TB ClassBreaksRenderer (breaks 9/11/13) + its legend, with a note that rates are vet-area figures, not farm results; TimelineBar becomes a real chart fed by a static monthly price/production series file (two stacked single-axis mini-charts, brushing optional); About view rendering assumptions.json; Data view (the rail's Data item) showing data provenance.

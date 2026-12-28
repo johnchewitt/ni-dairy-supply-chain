@@ -4,7 +4,7 @@
 
 Live site: https://johnchewitt.github.io/ni-dairy-supply-chain/
 
-This is Stages 0 to 3 of 7: the map, filters, headline figures, supplier list and charts. Scenarios, the TB view and the timeline are still to come (see ROADMAP.md). Choose a processor in the map key, or its bar in the charts, to highlight it. The **Sources** button under the header says which figures are published and which are invented.
+This is Stages 0 to 4 of 7: the map, filters, headline figures, supplier list, charts and what-if scenarios (a site closed, a flood, a TB area). The TB view and the timeline are still to come (see ROADMAP.md). Choose a processor in the map key, or its bar in the charts, to highlight it. The **Sources** button under the header says which figures are published and which are invented.
 
 Nearby farms are grouped into rings that show how many there are and which processors they supply. Untick "Group farms" or zoom in to see individual farms. The map needs a browser with WebGL 2.
 

@@ -1,7 +1,9 @@
-import { formatCount, formatLitresShort } from '../../data/format';
+import { formatCount, formatLitresShort, formatPct } from '../../data/format';
+import { riskLabel } from '../../scenario/engine';
 import { useDataStore } from '../../state/dataStore';
 import { selectKpis } from '../../state/selectors';
 import { useFilteredFarms } from '../../state/useFilteredFarms';
+import { useImpact } from '../../state/useImpact';
 import { useAnimatedNumber } from './useAnimatedNumber';
 
 function Figure({ value, format }: { value: number; format: (n: number) => string }) {
@@ -11,6 +13,7 @@ function Figure({ value, format }: { value: number; format: (n: number) => strin
 export function KpiCards() {
   const status = useDataStore((s) => s.status);
   const kpis = selectKpis(useFilteredFarms());
+  const impact = useImpact();
   const cards = [
     { id: 'farms', label: 'Farms', value: kpis.farms, format: formatCount },
     { id: 'cows', label: 'Cows', value: kpis.cows, format: formatCount },
@@ -24,10 +27,10 @@ export function KpiCards() {
           {status === 'loading' ? <div className="skeleton" aria-hidden="true" /> : status === 'error' ? <strong>—</strong> : <Figure value={card.value} format={card.format} />}
         </li>
       ))}
-      <li className="kpi" data-testid="kpi-risk">
-        <span>At risk</span>
-        <strong>—</strong>
-        <small>Scenarios: Stage 4</small>
+      <li className="kpi" data-testid="kpi-risk" data-active={impact !== null}>
+        <span>{impact ? riskLabel(impact.kind) : 'At risk'}</span>
+        <strong>{impact ? formatPct(impact.pctOfShown) : '—'}</strong>
+        <small>{impact ? 'of milk shown' : 'No scenario chosen'}</small>
       </li>
     </ul>
   );

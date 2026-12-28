@@ -1,4 +1,5 @@
 import type { Farm } from '../data/loadFarms';
+import { impact, type Impact, type Scenario } from '../scenario/engine';
 
 /** The only place figures are derived, so the map, cards, legend and list cannot disagree. */
 export const HERD_BANDS = [
@@ -41,6 +42,15 @@ let last: { farms: readonly Farm[]; filters: Filters; result: readonly Farm[] } 
 export function selectFilteredFarms(farms: readonly Farm[], filters: Filters) {
   if (last?.farms !== farms || last.filters !== filters) last = { farms, filters, result: filterFarms(farms, filters) };
   return last.result;
+}
+
+let lastImpact: { all: readonly Farm[]; shown: readonly Farm[]; scenario: Scenario; result: Impact | null } | null = null;
+/** Like the filtered list, one answer until something changes. */
+export function selectImpact(all: readonly Farm[], shown: readonly Farm[], scenario: Scenario) {
+  if (lastImpact?.all !== all || lastImpact.shown !== shown || lastImpact.scenario !== scenario) {
+    lastImpact = { all, shown, scenario, result: impact(shown, scenario, selectKpis(all).litres) };
+  }
+  return lastImpact.result;
 }
 
 export function selectKpis(farms: readonly Farm[]) {

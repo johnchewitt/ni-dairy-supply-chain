@@ -11,6 +11,7 @@ import { Header } from '../components/header/Header';
 import { InsightsPanel } from '../components/insights/InsightsPanel';
 import { KpiCards } from '../components/kpi/KpiCards';
 import { NavRail } from '../components/nav/NavRail';
+import { ScenarioSummary } from '../components/scenario/ScenarioSummary';
 import { TimelineBar } from '../components/timeline/TimelineBar';
 import { useFilteredFarms } from '../state/useFilteredFarms';
 import { useResponsivePanels } from './useResponsivePanels';
@@ -56,6 +57,7 @@ export function App() {
         <div className="stage__centre">
           <KpiCards />
           <FilterSummary />
+          <ScenarioSummary />
           <Legend />
         </div>
         <InsightsPanel />

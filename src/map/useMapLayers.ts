@@ -1,6 +1,8 @@
 import type FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Dataset } from '../data/loadFarms';
+import { isActive } from '../scenario/engine';
+import { useScenarioStore } from '../state/scenarioStore';
 import { useUiStore } from '../state/uiStore';
 import { clusterReduction } from './cluster';
 import { buildLayers, highlightSites, labelFontAvailable } from './layers';
@@ -14,7 +16,9 @@ export function useMapLayers(ref: RefObject<MapElement | null>, ready: boolean, 
   const [drawing, setDrawing] = useState<FarmDrawing>('waiting');
   const [fontLoads, setFontLoads] = useState(false);
   const farmsRef = useRef<FeatureLayer | null>(null);
-  const grouped = useUiStore((s) => s.grouped);
+  // Rings cannot show which of their farms a scenario touches, so farms are drawn singly while one is on.
+  const scenarioOn = useScenarioStore((s) => isActive(s.scenario));
+  const grouped = useUiStore((s) => s.grouped) && !scenarioOn;
   const iso = useUiStore((s) => s.iso);
   useEffect(() => {
     const element = ref.current;

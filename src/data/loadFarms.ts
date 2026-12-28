@@ -4,7 +4,8 @@ export interface Farm {
   id: string; lat: number; lon: number; lgd: string; dvo: string; herd: number;
   litres: number; proc: number; plant: string; km: number | null; tb: number; flood: number;
 }
-export interface Dataset { farms: readonly Farm[]; processors: readonly Processor[]; districts: Districts; assumptions: Assumptions }
+/** `corridors` names the flood corridors by a farm's `flood` number; the first is the blank "none". */
+export interface Dataset { farms: readonly Farm[]; corridors: readonly string[]; processors: readonly Processor[]; districts: Districts; assumptions: Assumptions }
 
 export function parseFarms(json: unknown): Farm[] {
   const file = farmsFileSchema.parse(json);
@@ -38,6 +39,7 @@ export async function loadDataset(): Promise<Dataset> {
   try {
     return Object.freeze({
       farms: Object.freeze(parseFarms(farms)),
+      corridors: farmsFileSchema.shape.floods.parse((farms as { floods?: unknown }).floods),
       processors: processorsSchema.parse(processors),
       districts: districtsSchema.parse(districts),
       assumptions: assumptionsSchema.parse(assumptions),

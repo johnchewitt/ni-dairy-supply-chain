@@ -6,7 +6,7 @@ import Polyline from '@arcgis/core/geometry/Polyline.js';
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js';
 import type { Dataset } from '../data/loadFarms';
-import { farmPopup } from './popups';
+import { farmPopup, sitePopup } from './popups';
 import { seriesColour, token } from './theme';
 
 function farmsLayer({ farms, processors, assumptions }: Dataset) {
@@ -86,7 +86,7 @@ function siteLayers({ processors }: Dataset) {
       markers.add(new Graphic({
         geometry, attributes,
         symbol: siteSymbol(i, false),
-        popupTemplate: { title: '{site}', content: '{processor} collection site. Location approximate.' },
+        popupTemplate: sitePopup(site.name, p.name),
       }));
       labels.add(new Graphic({
         geometry, attributes,

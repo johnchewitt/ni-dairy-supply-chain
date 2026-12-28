@@ -1,3 +1,5 @@
+import { isActive } from '../scenario/engine';
+import { useScenarioStore } from '../state/scenarioStore';
 import { useUiStore } from '../state/uiStore';
 import { BASEMAPS, type BasemapId } from './basemaps';
 
@@ -7,6 +9,7 @@ export function BasemapPicker() {
   const setBasemap = useUiStore((s) => s.setBasemap);
   const grouped = useUiStore((s) => s.grouped);
   const setGrouped = useUiStore((s) => s.setGrouped);
+  const scenarioOn = useScenarioStore((s) => isActive(s.scenario));
   return (
     <div className="basemap-picker">
       <label>
@@ -17,8 +20,8 @@ export function BasemapPicker() {
           ))}
         </select>
       </label>
-      <label className="group-toggle">
-        <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} />
+      <label className="group-toggle" title={scenarioOn ? 'Farms are shown singly while a scenario is on' : undefined}>
+        <input type="checkbox" checked={grouped && !scenarioOn} disabled={scenarioOn} onChange={(e) => setGrouped(e.target.checked)} />
         Group farms
       </label>
     </div>

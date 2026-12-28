@@ -3,6 +3,7 @@ import { DEFAULT_BASEMAP, type BasemapId } from '../map/basemaps';
 
 export type PanelName = 'filters' | 'insights' | 'timeline';
 export type SidePanelName = Exclude<PanelName, 'timeline'>;
+export type InsightsTab = 'charts' | 'farms' | 'scenario';
 
 interface UiState {
   narrow: boolean;
@@ -27,8 +28,8 @@ interface UiState {
   iso: number | null;
   toggleIso: (processor: number) => void;
   clearIso: () => void;
-  insightsTab: 'charts' | 'farms';
-  setInsightsTab: (tab: 'charts' | 'farms') => void;
+  insightsTab: InsightsTab;
+  setInsightsTab: (tab: InsightsTab) => void;
 }
 
 export const NARROW_QUERY = '(max-width: 899px)';

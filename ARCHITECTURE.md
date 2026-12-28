@@ -102,10 +102,11 @@ Rule: map, KPI cards and charts all consume the SAME selectors. If two surfaces 
 affectedByOutage(farms, plant): Farm[]
 affectedByFlood(farms, corridor): Farm[]
 affectedByTb(farms, dvo): Farm[]
-impact(farms): { litres, pct, count, byProcessor[] }
+impact(shownFarms, scenario, allLitres): Impact | null
+  // farms, count, cows, litres, pctOfShown, pctOfAll, byProcessor[], expectedBreakdowns (TB only)
 ```
 
-No DOM, no ArcGIS imports — importable by tests, map effects and charts alike. This module is the demonstrator's credibility: exhaustively unit-test edge cases (empty selections, Other/direct farms with no plant, combined filter+scenario).
+`scenarioStore` holds the choice; `selectImpact` (memoised) passes the filtered farms to `impact()`, and `useImpact`/`currentImpact` hand that one result to the card, banner, panel and popups. `map/useHighlight.ts` glows exactly the farms it returns. No DOM, no ArcGIS imports — importable by tests, map effects and charts alike. This module is the demonstrator's credibility: exhaustively unit-test edge cases (empty selections, Other/direct farms with no plant, combined filter+scenario).
 
 ## Charts (ECharts)
 
