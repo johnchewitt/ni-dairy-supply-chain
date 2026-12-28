@@ -7,10 +7,10 @@ import FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js';
 import type { Dataset } from '../data/loadFarms';
 import { farmPopup, sitePopup } from './popups';
+import { chainRenderer } from './renderers';
 import { seriesColour, token } from './theme';
 
 function farmsLayer({ farms, processors, assumptions }: Dataset) {
-  const symbol = (i: number) => ({ type: 'simple-marker' as const, color: seriesColour(i), size: 4, outline: { color: token('--halo'), width: 0.8 } });
   const text = (name: string) => ({ name, type: 'string' as const });
   const num = (name: string, type: 'integer' | 'double' = 'integer') => ({ name, type });
   return new FeatureLayer({
@@ -21,12 +21,7 @@ function farmsLayer({ farms, processors, assumptions }: Dataset) {
     fields: [{ name: 'oid', type: 'oid' }, text('id'), text('lgd'), text('dvo'), num('herd'), num('litres', 'double'), num('proc'), text('plant'), num('km', 'double'), num('tb', 'double'), num('flood')],
     outFields: ['*'],
     source: farms.map(({ lat, lon, ...rest }, i) => new Graphic({ geometry: new Point({ latitude: lat, longitude: lon }), attributes: { oid: i + 1, ...rest } })),
-    renderer: {
-      type: 'unique-value',
-      field: 'proc',
-      uniqueValueInfos: processors.map((p, i) => ({ value: i, label: p.name, symbol: symbol(i) })),
-      visualVariables: [{ type: 'size', field: 'litres', stops: [{ value: 100000, size: 3 }, { value: 1000000, size: 5 }, { value: 4000000, size: 10 }] }],
-    },
+    renderer: chainRenderer(processors),
     popupTemplate: farmPopup(processors, assumptions),
   });
 }

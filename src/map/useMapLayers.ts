@@ -6,6 +6,7 @@ import { useScenarioStore } from '../state/scenarioStore';
 import { useUiStore } from '../state/uiStore';
 import { clusterReduction } from './cluster';
 import { buildLayers, highlightSites, labelFontAvailable } from './layers';
+import { chainRenderer, tbRenderer } from './renderers';
 import type { MapElement } from './types';
 
 /** `stalled` means the farms never appeared, usually because ArcGIS could not fetch its own files. */
@@ -18,7 +19,9 @@ export function useMapLayers(ref: RefObject<MapElement | null>, ready: boolean, 
   const farmsRef = useRef<FeatureLayer | null>(null);
   // Rings cannot show which of their farms a scenario touches, so farms are drawn singly while one is on.
   const scenarioOn = useScenarioStore((s) => isActive(s.scenario));
-  const grouped = useUiStore((s) => s.grouped) && !scenarioOn;
+  const view = useUiStore((s) => s.view);
+  // TB classes are read farm by farm: the rings are split by processor.
+  const grouped = useUiStore((s) => s.grouped) && !scenarioOn && view === 'chain';
   const iso = useUiStore((s) => s.iso);
   useEffect(() => {
     const element = ref.current;
@@ -62,6 +65,19 @@ export function useMapLayers(ref: RefObject<MapElement | null>, ready: boolean, 
     const farms = farmsRef.current;
     if (farms && data) farms.featureReduction = grouped ? clusterReduction(data.processors, fontLoads, iso) : null;
   }, [ready, data, grouped, fontLoads, iso]);
+  // Changes what the farm layer's colours mean, without making the layer again.
+  useEffect(() => {
+    const farms = farmsRef.current;
+    if (!farms || !data || (farms.renderer?.type === 'class-breaks') === (view === 'tb')) return;
+    void ref.current?.view.closePopup();
+    farms.renderer = view === 'tb' ? tbRenderer() : chainRenderer(data.processors);
+  }, [ref, ready, data, view]);
+  // Processor sites belong to the supply chain view; their colours would compete with the TB classes.
+  useEffect(() => {
+    for (const layer of ref.current?.map?.layers.toArray() ?? []) {
+      if (layer.title === 'Processor sites' || layer.title === 'Processor site names') layer.visible = view === 'chain';
+    }
+  }, [ref, ready, data, fontLoads, view]);
   useEffect(() => {
     const map = ref.current?.map;
     if (map && data) highlightSites(map, iso);

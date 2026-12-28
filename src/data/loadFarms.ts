@@ -1,3 +1,4 @@
+import { badFile, fetchJson } from './fetchJson';
 import { assumptionsSchema, districtsSchema, farmsFileSchema, processorsSchema, type Assumptions, type Districts, type Processor } from './schema';
 
 export interface Farm {
@@ -15,26 +16,12 @@ export function parseFarms(json: unknown): Farm[] {
   });
 }
 
-// These messages are shown to the user as they are.
-const OFFLINE = 'The farm data could not be downloaded. Check your connection, then try again.';
-const BAD_FILE = 'The farm data file is damaged or in an unexpected format, so it could not be read.';
-
-async function fetchJson(name: string): Promise<unknown> {
-  const response = await fetch(new URL(`./data/${name}`, document.baseURI)).catch(() => {
-    throw new Error(OFFLINE);
-  });
-  if (!response.ok) throw new Error(`The server could not send the farm data (HTTP ${response.status}). Try again in a moment.`);
-  return response.json().catch(() => {
-    throw new Error(BAD_FILE);
-  });
-}
-
 export async function loadDataset(): Promise<Dataset> {
   const [farms, processors, districts, assumptions] = await Promise.all([
-    fetchJson('farms.json'),
-    fetchJson('processors.json'),
-    fetchJson('lgd_simplified.json'),
-    fetchJson('assumptions.json'),
+    fetchJson('farms.json', 'farm data'),
+    fetchJson('processors.json', 'farm data'),
+    fetchJson('lgd_simplified.json', 'farm data'),
+    fetchJson('assumptions.json', 'farm data'),
   ]);
   try {
     return Object.freeze({
@@ -45,6 +32,6 @@ export async function loadDataset(): Promise<Dataset> {
       assumptions: assumptionsSchema.parse(assumptions),
     });
   } catch (cause) {
-    throw new Error(BAD_FILE, { cause });
+    throw new Error(badFile('farm data'), { cause });
   }
 }

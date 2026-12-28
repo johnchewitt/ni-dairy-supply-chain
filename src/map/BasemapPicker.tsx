@@ -10,6 +10,8 @@ export function BasemapPicker() {
   const grouped = useUiStore((s) => s.grouped);
   const setGrouped = useUiStore((s) => s.setGrouped);
   const scenarioOn = useScenarioStore((s) => isActive(s.scenario));
+  const tbView = useUiStore((s) => s.view === 'tb');
+  const single = scenarioOn ? 'Farms are shown singly while a scenario is on' : tbView ? 'Farms are shown singly in the TB risk view' : undefined;
   return (
     <div className="basemap-picker">
       <label>
@@ -20,8 +22,8 @@ export function BasemapPicker() {
           ))}
         </select>
       </label>
-      <label className="group-toggle" title={scenarioOn ? 'Farms are shown singly while a scenario is on' : undefined}>
-        <input type="checkbox" checked={grouped && !scenarioOn} disabled={scenarioOn} onChange={(e) => setGrouped(e.target.checked)} />
+      <label className="group-toggle" title={single}>
+        <input type="checkbox" checked={grouped && !single} disabled={single !== undefined} onChange={(e) => setGrouped(e.target.checked)} />
         Group farms
       </label>
     </div>

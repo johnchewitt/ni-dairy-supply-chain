@@ -4,9 +4,17 @@ import { DEFAULT_BASEMAP, type BasemapId } from '../map/basemaps';
 export type PanelName = 'filters' | 'insights' | 'timeline';
 export type SidePanelName = Exclude<PanelName, 'timeline'>;
 export type InsightsTab = 'charts' | 'farms' | 'scenario';
+/** What the farm colours show: who each farm supplies, or the TB rate of its vet area. */
+export type MapView = 'chain' | 'tb';
+export type InfoDialogName = 'about' | 'data';
 
 interface UiState {
   narrow: boolean;
+  view: MapView;
+  setView: (view: MapView) => void;
+  dialog: InfoDialogName | null;
+  openDialog: (dialog: InfoDialogName) => void;
+  closeDialog: () => void;
   basemap: BasemapId;
   setBasemap: (basemap: BasemapId) => void;
   /** Whether nearby farms are drawn as one ring when zoomed out. */
@@ -38,6 +46,11 @@ const defaultOpen = (narrow: boolean) => ({ filters: !narrow, insights: !narrow,
 
 export const useUiStore = create<UiState>((set) => ({
   narrow: startsNarrow,
+  view: 'chain',
+  setView: (view) => set({ view }),
+  dialog: null,
+  openDialog: (dialog) => set({ dialog }),
+  closeDialog: () => set({ dialog: null }),
   basemap: DEFAULT_BASEMAP,
   setBasemap: (basemap) => set({ basemap }),
   grouped: true,

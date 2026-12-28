@@ -21,6 +21,9 @@ test('narrowing never stacks panels and widening restores them', async ({ page }
 test('rail works from the keyboard and reports on/off state', async ({ page }) => {
   await page.goto('/');
   await expect(toggleButton(page, 'filters')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Tab'); // view switcher, supply chain
+  await expect(page.getByTestId('view-chain')).toBeFocused();
+  await page.keyboard.press('Tab'); // view switcher, TB risk
   await page.keyboard.press('Tab'); // header menu
   await expect(page.getByTestId('overflow-trigger').getByRole('button')).toBeFocused();
   await page.keyboard.press('Tab'); // the Sources button under the header
@@ -65,7 +68,7 @@ for (const width of [320, 390]) {
     await expect(page.getByTestId('overflow-trigger')).toBeInViewport({ ratio: 1 });
     await expect(page.getByTestId('nav-data')).toBeInViewport();
     await page.getByTestId('overflow-trigger').click();
-    await expect(page.getByText('TB risk view (Stage 5)')).toBeVisible();
+    await expect(page.getByText('TB risk view', { exact: true })).toBeVisible();
     await page.getByText('Hide timeline').click();
     await expect(page.locator('.timeline')).toHaveCount(0);
   });

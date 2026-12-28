@@ -21,6 +21,7 @@ export function SourceNote() {
         <p>3,048 farms with dairy cows, 331,835 cows, farms and cows in each herd-size group, and cows in each council district: <Link href="https://www.gov.uk/government/statistics/june-agricultural-and-horticultural-census-northern-ireland-2026">DAERA June 2026 census</Link>. Farm numbers by district are modelled. Not every farm with a few cows sells milk.</p>
         <h3>Milk and processor shares</h3>
         <ul>
+          <li>The price and production chart along the bottom is real: DAERA's monthly figures, not scaled to the invented farms. The Data button has the tables.</li>
           <li>2.8 billion litres in 2025: <Link href="https://www.daera-ni.gov.uk/news/northern-ireland-agricultural-incomes-2025">DAERA agricultural incomes</Link>.</li>
           <li>Lakeland about 48%, Dale Farm 35% and Tirlan 5% of milk: <Link href="https://www.farmersjournal.ie/more/northern-ireland/tirlan-leads-on-five-year-average-in-ni-943090">Irish Farmers Journal estimates</Link>, December 2026.</li>
           <li>The other 12% (Strathroy 5, Leprino 5, Aurivo 1.5, others 0.5) is our own judgement.</li>

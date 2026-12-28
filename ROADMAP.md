@@ -98,6 +98,21 @@ View switcher live: TB ClassBreaksRenderer (breaks 9/11/13) + its legend, with a
 
 **Gate adds:** switching views swaps renderer + legend with no layer rebuild flicker; timeline tooltips formatted (p/l, m litres); About lists every assumption from the file, not hard-coded.
 
+**Stage 5 status (28 December 2026):** built. "TB risk" in the header (or the menu on a phone) recolours the same farms by their vet area's herd incidence, with a key that lists the areas in each class. The bar along the bottom shows DAERA's real monthly milk price and volume from January 2000 to September 2026. "About" lists the assumptions file; "Data" says which datasets are real and gives the milk figures as tables.
+
+Gate results, in a software-rendered browser:
+
+- Switching views three times kept the same four layers, swapped the renderer and key, and drew each class in its key colour.
+- The tooltip gives pence a litre and million litres, marked provisional.
+- About has an entry for every key in `assumptions.json`.
+- No axe violations or sideways overflow at 1440×900, 1280×720, 1000×800, 390×780, 320×640 and 780×390.
+
+Changes from the plan: brushing was replaced by three range buttons (2 years, 5 years, since 2000); the chart starts closed on phones and short screens.
+
+**Price outlook (assessed, not built).** DAERA's methodology describes how past prices are measured; nothing in it looks forward, so it cannot anticipate price changes. It is used to label the figures honestly. A test on the series since 2000 (`scripts/check-price-history.py`) found that the direction of the last three months carried on over the next three 55% of the time, and over six months 43%, so the app makes no forecast. A possible later step is a market indicator such as AHDB's Milk Market Value, which AHDB says moves ahead of farmgate prices by about three months in Great Britain. It would need testing against this series, and a check of AHDB's reuse terms, before anything is shown to farmers.
+
+Not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score.
+
 ## Stage 6 — Hardening, polish, handover
 
 Responsive audit (390px → 4k); keyboard + screen-reader pass (focus order, aria on custom panels, Calcite handles most); `prefers-reduced-motion`; performance pass (manual chunks, lazy insights, bundle report); full Playwright pack across Chromium + WebKit; Lighthouse ≥ 80 perf / ≥ 95 a11y; README quickstart; deploy artefact (`npm run build` output verified under `npm run preview` and hosting target).

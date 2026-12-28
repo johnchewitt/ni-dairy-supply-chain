@@ -4,9 +4,16 @@ import { useDataStore } from '../../state/dataStore';
 import { countByProcessor } from '../../state/selectors';
 import { useUiStore } from '../../state/uiStore';
 import { useFilteredFarms } from '../../state/useFilteredFarms';
+import { TbLegend } from './TbLegend';
+
+/** What the farm colours mean in the view that is on. */
+export function Legend() {
+  const tb = useUiStore((s) => s.view === 'tb');
+  return tb ? <TbLegend /> : <ProcessorLegend />;
+}
 
 /** Processor colours with the number of farms shown for each. Choosing a name highlights it. Folded away at first where space is short. */
-export function Legend() {
+function ProcessorLegend() {
   const processors = useDataStore((s) => s.data?.processors);
   const wide = useMediaQuery('(min-width: 1200px)');
   const farms = useFilteredFarms();

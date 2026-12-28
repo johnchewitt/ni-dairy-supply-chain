@@ -13,11 +13,14 @@ import { KpiCards } from '../components/kpi/KpiCards';
 import { NavRail } from '../components/nav/NavRail';
 import { ScenarioSummary } from '../components/scenario/ScenarioSummary';
 import { TimelineBar } from '../components/timeline/TimelineBar';
+import { useUiStore } from '../state/uiStore';
 import { useFilteredFarms } from '../state/useFilteredFarms';
 import { useResponsivePanels } from './useResponsivePanels';
 
 // The mapping library is most of the download, so the figures and filters do not wait for it.
 const MapContainer = lazy(() => import('../map/MapContainer').then((m) => ({ default: m.MapContainer })));
+// About and Data are read now and then, so their code waits until asked for.
+const InfoDialog = lazy(() => import('../components/info/InfoDialog').then((m) => ({ default: m.InfoDialog })));
 const reload = () => window.location.reload();
 
 export function App() {
@@ -25,6 +28,7 @@ export function App() {
   useResponsivePanels();
   const loaded = useDataStore((s) => s.status === 'ready');
   const matching = useFilteredFarms().length;
+  const dialog = useUiStore((s) => s.dialog);
 
   useEffect(() => {
     void useDataStore.getState().load();
@@ -63,6 +67,13 @@ export function App() {
         <InsightsPanel />
       </main>
       <TimelineBar />
+      {dialog && (
+        <ErrorBoundary label={dialog === 'about' ? 'About' : 'Data'} onRetry={reload}>
+          <Suspense fallback={null}>
+            <InfoDialog name={dialog} />
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </div>
   );
 }

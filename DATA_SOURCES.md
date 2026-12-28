@@ -46,7 +46,29 @@ Council districts take in Lough Neagh, Lough Erne and some sea loughs, so points
 
 ### assumptions.json
 
-Machine-readable log of every assumption: farms per district, processor shares and their basis, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat, and the corridors themselves: `flood_lines` (each corridor's centre line as `[lat, lon]` points, keyed by the names in `farms.json`) and `flood_buffer_km` (6). The farm popup and the Sources note read `tb_period` and `tb_incidence_by_dvo` (`pct`, `status`: `cited` or `estimated`) from it, so each TB rate is labelled as a published figure or our estimate. A unit test checks every farm's `tb` against it, and another that every farm's `flood` flag matches the distance to those lines. The map draws the chosen corridor's line and band from them. The Stage 5 About view will render the whole file. The totals quoted in the Sources note are typed into `SourceNote.tsx`; change them there when recalibrating.
+Machine-readable log of every assumption: farms per district, processor shares and their basis, gravity λ (35km), TB values and whether each is cited or estimated, flood-corridor caveat, and the corridors themselves: `flood_lines` (each corridor's centre line as `[lat, lon]` points, keyed by the names in `farms.json`) and `flood_buffer_km` (6). The farm popup and the Sources note read `tb_period` and `tb_incidence_by_dvo` (`pct`, `status`: `cited` or `estimated`) from it, so each TB rate is labelled as a published figure or our estimate. A unit test checks every farm's `tb` against it, and another that every farm's `flood` flag matches the distance to those lines. The map draws the chosen corridor's line and band from them. The About view renders the whole file, so a new key appears there without a code change; give it a plain heading in `components/info/Value.tsx`. The totals quoted in the Sources note are typed into `SourceNote.tsx`; change them there when recalibrating.
+
+### milk_series.json  (real figures, added in Stage 5)
+
+Northern Ireland's milk price and raw milk volume by month, January 2000 to September 2026, from DAERA's "Milk Price and Production" tables (National Statistics, released 3 December 2026, © Crown copyright). These are published figures, not synthetic ones, and they are not scaled to the invented farms.
+
+| key | meaning |
+|---|---|
+| source, url, released, from, to | where the figures came from and what they cover |
+| price_ppl | pence per litre, one per month from `from`; value of all raw milk bought divided by litres, bonuses paid so far included, transport taken off |
+| production_m_litres | million litres, one per month |
+| price_provisional_months, production_provisional_months | how many of the latest months DAERA marks provisional (12 and 1) |
+| annual_price_ppl | DAERA's own yearly averages, one per year (the latest year is the months so far). Recomputing them from the monthly values differs by up to 0.06p, so they are shipped as published |
+| notes | how to read the price, in our words, from DAERA's methodology paper |
+| outlook_note | why the chart is not a forecast, with the figures from `scripts/check-price-history.py` |
+
+The monthly volumes add to 2.82bn litres for 2025; the farms are calibrated to the 2.80bn in DAERA's agricultural incomes release.
+
+To refresh after a new release: download the spreadsheet from DAERA by hand, run `python3 -I scripts/build-milk-series.py <spreadsheet.xlsx> <release date>`, then `python3 -I scripts/check-price-history.py`, and copy its figures into `outlook_note`. Then run the unit tests, which assert published values from the release named above; update them with the new one.
+
+### provenance.json
+
+The list shown by the Data button: `datasets[]` of `name`, `kind` (`Synthetic`, `Published`, `Estimate`, `Approximate` or `Illustrative`), `what`, `source`, optional `url`, `as_of`. Typed by hand. Keep it in step with this file.
 
 ## Calibration targets (checked 28 December 2026)
 
@@ -57,7 +79,7 @@ Machine-readable log of every assumption: farms per district, processor shares a
 | Dairy-type farm businesses by district | 2,492 (Belfast and Lisburn suppressed) | the same, Table 6.3b |
 | Raw milk 2025 | 2.80bn litres | DAERA agricultural incomes 2025 — https://www.daera-ni.gov.uk/news/northern-ireland-agricultural-incomes-2025 |
 | TB annual herd incidence, 12 months to October 2026 | NI 10.01%; Armagh 10.13, Ballymena 8.35, Coleraine 12.14, Dungannon 7.17, Enniskillen 9.24, Londonderry/Strabane 7.96, Mallusk 7.20, Newry 11.26, Newtownards 14.59, Omagh 10.27 | DAERA tuberculosis disease statistics, October 2026 — https://www.daera-ni.gov.uk/sites/default/files/2026-12/Tuberculosis%20-%20monthly%20statistics%20-%20October%202026.pdf |
-| Monthly price/production series (timeline, later stage) | e.g. Apr 2026: 33.45 p/l, 265.85m litres | DAERA milk price & production statistics — https://www.daera-ni.gov.uk/articles/milk-price-quality-and-production-statistics |
+| Monthly price/production series (timeline) | e.g. Sep 2026: 37.04 p/l, 196.33m litres | DAERA milk price & production statistics — https://www.daera-ni.gov.uk/articles/milk-price-quality-and-production-statistics |
 
 The census values are typed into `data-src/census_2026.json` from the data tables spreadsheet, downloaded by hand. Publication page: https://www.gov.uk/government/statistics/june-agricultural-and-horticultural-census-northern-ireland-2026
 

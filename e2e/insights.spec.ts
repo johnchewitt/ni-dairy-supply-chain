@@ -142,7 +142,10 @@ test('charts survive closing and reopening the panel without piling up', async (
   }
   await page.setViewportSize({ width: 1000, height: 900 });
   await chartsDrawn(page);
-  await expect(page.locator('[_echarts_instance_]')).toHaveCount(2);
+  await expect(page.getByTestId('panel-insights').locator('[_echarts_instance_]')).toHaveCount(2);
+  // The timeline has its own two, and nothing else is left behind.
+  await expect(page.locator('.timeline [_echarts_instance_]')).toHaveCount(2);
+  await expect(page.locator('[_echarts_instance_]')).toHaveCount(4);
   await expect.poll(async () => {
     const chart = (await page.getByTestId('share-chart').boundingBox())!;
     const canvas = (await page.getByTestId('share-chart').locator('canvas').boundingBox())!;

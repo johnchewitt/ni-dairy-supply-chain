@@ -4,6 +4,7 @@ export function NavRail() {
   const open = useUiStore((s) => s.open);
   const toggle = useUiStore((s) => s.toggle);
   const showMap = useUiStore((s) => s.showMap);
+  const openDialog = useUiStore((s) => s.openDialog);
   const show = useUiStore((s) => s.show);
   const tab = useUiStore((s) => s.insightsTab);
   const setTab = useUiStore((s) => s.setInsightsTab);
@@ -23,8 +24,8 @@ export function NavRail() {
         <calcite-action icon="graph-bar" text="Insights" id="toggle-insights" data-testid="toggle-insights" active={open.insights} aria={{ pressed: open.insights }} onClick={() => toggle('insights')} />
         <calcite-action icon="graph-time-series" text="Timeline" data-testid="toggle-timeline" active={open.timeline} aria={{ pressed: open.timeline }} onClick={() => toggle('timeline')} />
         <calcite-action icon="flash" text="Scenarios" id="toggle-scenarios" data-testid="nav-scenarios" active={scenarios} aria={{ pressed: scenarios }} onClick={toggleScenarios} />
-        <calcite-action icon="data" text="Data (Stage 5)" data-testid="nav-data" disabled />
-        <calcite-action icon="information" text="About (Stage 5)" disabled />
+        <calcite-action icon="data" text="Data" label="Data: where the figures come from" data-testid="nav-data" onClick={() => openDialog('data')} />
+        <calcite-action icon="information" text="About" label="About: what is assumed" data-testid="nav-about" onClick={() => openDialog('about')} />
       </calcite-action-bar>
     </nav>
   );

@@ -33,17 +33,20 @@ src/
     nav/          NavRail
     filters/      FilterPanel, filter controls
     kpi/          KpiCards, KpiCard
-    timeline/     TimelineBar (placeholder → series)
+    timeline/     TimelineBar, TimelineCharts
+    info/         About and Data dialogs, milk tables
+    legend/       map key: processors, or TB classes
     insights/     InsightsPanel, charts/
     common/       LoadingState, ErrorState, EmptyState, Panel
   map/            MapContainer, layers/, renderers/, popups/
   state/          dataStore.ts, filterStore.ts, scenarioStore.ts, uiStore.ts, selectors.ts
   scenario/       engine.ts, corridor.ts (flood distances) and their tests
-  data/           loadFarms.ts, schema.ts (zod), format.ts
+  data/           loadFarms.ts, fetchJson.ts, useDataFile.ts, schema.ts (zod), format.ts, series.ts, tb.ts
   theme/          tokens.css, calcite-overrides.css, echartsTheme.ts
   assets/         consultingwhere-logo.svg (supplied), fonts via @fontsource
 public/
-  data/           farms.json, processors.json, lgd_simplified.json, assumptions.json
+  data/           farms.json, processors.json, lgd_simplified.json, assumptions.json,
+                  milk_series.json, provenance.json
 ```
 
 ## Data model (see DATA_SOURCES.md for field semantics)
@@ -72,7 +75,7 @@ interface Processor { name: string; colour: string; sites: PlantSite[]; share: n
 - `dataStore`: farms, processors, status: 'loading' | 'ready' | 'error' (+ error message).
 - `filterStore`: processors: Set<number>, lgds: Set<string>, herdBand, dvos; `clearAll()`. Empty sets mean "no filter".
 - `scenarioStore`: `{ kind: 'none' | 'outage' | 'flood' | 'tb', plantId?, corridor?, dvo? }`.
-- `uiStore`: view ('chain' | 'tb'), panel open/collapsed flags, isolated processor index | null.
+- `uiStore`: view ('chain' | 'tb'), open dialog ('about' | 'data' | null), panel open/collapsed flags, isolated processor index | null.
 - Supplier view (Stage 2): `filterStore.plant` holds the chosen site (null = all); `selectFilteredFarms` applies it, and `components/suppliers/SupplierList` renders that same result.
 - Basemap (Stage 1): `uiStore.basemap` holds the chosen id; one effect assigns it to the existing map. Picker lives in `map/BasemapPicker`.
 - `selectors.ts` (the only place deriving data):
@@ -87,7 +90,8 @@ Rule: map, KPI cards and charts all consume the SAME selectors. If two surfaces 
 
 - `MapContainer` renders `<arcgis-map basemap="...">` once; `useRef` holds the element; an `arcgisViewReadyChange` handler stores the view in a module-level ref and flips `uiStore.mapReady`.
 - Farms are a **client-side FeatureLayer** built from the loaded array (`source:` graphics with attributes; `objectIdField: 'oid'`), NOT a GeoJSONLayer-by-URL — this keeps one source of truth (the validated store) and lets filters work offline.
-- Renderer: `UniqueValueRenderer` on `proc` with the token palette + `size` visual variable on `litres` (sqrt stops). TB view swaps in a `ClassBreaksRenderer` on `tb` (breaks: 9 / 11 / 13, one blue-cyan ramp). Renderer objects are built in `map/renderers/` from theme tokens.
+- Renderer: `UniqueValueRenderer` on `proc` with the token palette + `size` visual variable on `litres` (sqrt stops). TB view swaps in a `ClassBreaksRenderer` on `tb` (breaks: 9 / 11 / 13, one blue-cyan ramp). Renderer objects are built in `map/renderers.ts` from theme tokens.
+- Changing view assigns a renderer to the same farm layer; no layer or layer view is made again. The TB view also turns grouping off (a ring shows processor mix, which the TB view is not about) and hides the processor sites. Class limits live in `data/tb.ts`, shared by the renderer and the key; a rate on a limit falls in the lower class.
 - Filters apply as a `FeatureFilter` on the layer view (fast, no layer rebuild). Isolate (`uiStore.iso`) is a highlight: a `FeatureEffect` dims other processors' farms, and `map/cluster.ts` greys their slices in grouped rings. Scenario highlighting = a `FeatureEffect` (affected: full colour + slight bloom; others: desaturate/dim).
 - Grouping: `map/cluster.ts` sets `featureReduction` on the farm layer (pie chart of processors, farm count, summary popup). On by default, toggled by `uiStore.grouped`, and off automatically when zoomed in past 1:300,000. Stage 2 filters and Stage 4 highlighting must be checked with grouping on and off.
 - `map/hasWebGL2.ts` is asked before the map is made: without WebGL 2 ArcGIS neither draws nor reports an error, so the app says why instead.
@@ -114,6 +118,12 @@ impact(shownFarms, scenario, allLitres): Impact | null
 - Each chart has a table of the same figures (`ChartTables.tsx`); the share table is the keyboard route to highlighting. The chart chunk loads when the charts are first visible.
 - A highlighted processor (`uiStore.iso`) also restyles the processor site graphics (`highlightSites`).
 - All options built from `echartsTheme.ts` (tokens). Charts: processor share (horizontal bars, direct value labels), herd-size histogram, scenario impact by processor, timeline series (price p/l and production m litres — two separate single-axis charts stacked, never dual-axis).
+
+## Timeline, About and Data
+
+- Files the map does not need are read by `data/useDataFile.ts` when first shown: fetched once, checked with zod, kept, with its own error and Retry. A fault in one cannot stop the map.
+- `TimelineBar` shows the latest month as text. `TimelineCharts` (two line charts on one time line, one scale each) loads only when the chart is on screen; below 900px wide or 760px high the chart starts closed, so phones do not download the charting code on arrival.
+- About and Data are one native `<dialog>` (`components/info/InfoDialog.tsx`), loaded on first use. About renders `assumptions.json` whole.
 
 ## Error / loading / empty strategy
 

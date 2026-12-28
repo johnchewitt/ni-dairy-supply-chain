@@ -22,6 +22,11 @@
   --series-4: #fb7185;
   --series-5: #60a5fa;
   --series-6: #94a3b8;
+  /* TB rate classes, low to high: one blue-cyan ramp, brighter for a higher rate. */
+  --tb-0: #2a82b0;
+  --tb-1: #1fa6c9;
+  --tb-2: #4fd0e8;
+  --tb-3: #d5fbff;
   --halo: #081120;
   /* Everything but the highlighted processor, inside a ring. */
   --dimmed: #2b3648;
