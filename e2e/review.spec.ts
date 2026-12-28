@@ -10,6 +10,7 @@ const ringed = (page: Page) => page.evaluate(() => window.__demoView!.map!.layer
 test('a farm popup says its TB rate is a published figure', async ({ page }) => {
   await page.goto('/');
   await drawn(page);
+  await page.getByRole('button', { name: 'Farm list' }).click();
   for (const [dvo, words] of [['Newtownards', 'published figure'], ['Omagh', 'published figure']]) {
     const farm = farms.find((r) => r[4] === dvo)!;
     await page.getByRole('button', { name: 'Clear all' }).click({ force: true }).catch(() => undefined);

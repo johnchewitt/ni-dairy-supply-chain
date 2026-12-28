@@ -135,7 +135,10 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .summary button { background: none; border: 1px solid var(--hairline); border-radius: 6px; padding: 5px 9px; color: var(--cyan-200); font: 600 12px var(--font-body); cursor: pointer; }
 .legend { margin: auto auto 80px 0; max-width: 100%; padding: 8px 12px; background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--hairline); border-radius: 10px; font-size: 12px; pointer-events: auto; }
 .legend ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
-.legend li { display: flex; align-items: center; gap: 8px; }
+.legend li button { width: 100%; min-height: 24px; display: flex; align-items: center; gap: 8px; padding: 0 4px; background: none; border: 1px solid transparent; border-radius: 6px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.legend li button:hover { background: var(--bg-raised); }
+.legend li button[aria-pressed='true'] { border-color: var(--cyan-400); background: var(--bg-raised); }
+.legend li button[data-dim='true'] .swatch { opacity: 0.25; }
 .legend b { margin-left: auto; padding-left: 8px; font: 400 12px var(--font-mono); font-variant-numeric: tabular-nums; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .app[data-empty='true'] .map-region arcgis-map { filter: brightness(0.55); }
@@ -148,7 +151,17 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .suppliers li button { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--hairline); padding: 8px 2px; color: var(--text-1); font: 400 12px var(--font-body); cursor: pointer; }
 .suppliers li button span + span { color: var(--text-2); font: 400 11px var(--font-mono); }
 .suppliers li button:hover { background: var(--bg-raised); }
-.panel__foot { margin: auto 0 0; padding: 12px 16px; font-size: 12px; color: var(--text-2); }
+.tabs { display: flex; gap: 4px; padding: 10px 14px 0; }
+.tabs button { flex: 1; min-height: 32px; background: none; border: 1px solid var(--hairline); border-radius: 6px; color: var(--text-2); font: 600 12px var(--font-body); cursor: pointer; }
+.tabs button[aria-pressed='true'] { background: var(--emerald-deep); color: var(--text-1); border-color: var(--emerald-400); }
+.charts { display: flex; flex-direction: column; gap: 18px; padding: 12px 14px 16px; }
+.charts h3 { font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.charts h3 .badge { font-size: 9px; padding: 2px 6px; }
+.charts__note, .charts__sub { margin: 4px 0 0; font-size: 11px; line-height: 1.5; color: var(--text-2); }
+.charts__sub { margin: 0; font-weight: 600; color: var(--cyan-200); }
+.charts__iso { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 10px; border: 1px solid var(--cyan-400); border-radius: 8px; font-size: 12px; }
+.chart { width: 100%; }
+.chart--herd { height: 190px; }
 
 @media (max-width: 899px) {
   .kpi strong { font-size: 18px; }

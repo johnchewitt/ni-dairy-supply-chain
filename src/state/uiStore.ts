@@ -23,6 +23,12 @@ interface UiState {
   focusFarm: (id: string) => void;
   showMap: () => void;
   reset: () => void;
+  /** The processor picked out on the map and charts, or null. It highlights; it does not filter. */
+  iso: number | null;
+  toggleIso: (processor: number) => void;
+  clearIso: () => void;
+  insightsTab: 'charts' | 'farms';
+  setInsightsTab: (tab: 'charts' | 'farms') => void;
 }
 
 export const NARROW_QUERY = '(max-width: 899px)';
@@ -63,6 +69,11 @@ export const useUiStore = create<UiState>((set) => ({
       if (s.narrow) open[panel === 'filters' ? 'insights' : 'filters'] = false;
       return { open };
     }),
+  iso: null,
+  toggleIso: (processor) => set((s) => ({ iso: s.iso === processor ? null : processor })),
+  clearIso: () => set({ iso: null }),
+  insightsTab: 'charts',
+  setInsightsTab: (insightsTab) => set({ insightsTab }),
   focus: null,
   // On a phone the list covers the map, so it closes to show the farm.
   focusFarm: (id) => set((s) => ({ focus: { id }, open: s.narrow ? { ...s.open, filters: false, insights: false } : s.open })),

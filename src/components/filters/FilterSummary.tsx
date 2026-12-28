@@ -11,6 +11,7 @@ export function FilterSummary() {
   const filters = useFilterStore((s) => s.filters);
   const clearAll = useFilterStore((s) => s.clearAll);
   const show = useUiStore((s) => s.show);
+  const setTab = useUiStore((s) => s.setInsightsTab);
   const count = useFilteredFarms().length;
   if (!total || !isFiltered(filters)) return null;
   const supplier = filters.plant !== null || filters.processors.size > 0;
@@ -20,7 +21,7 @@ export function FilterSummary() {
         {count ? `${formatCount(count)} of ${formatCount(total)} farms` : 'No farms match these filters'}
         {filters.plant && ` · ${filters.plant}`}
       </p>
-      {supplier && count > 0 && <button type="button" onClick={() => show('insights')}>View list</button>}
+      {supplier && count > 0 && <button type="button" onClick={() => { setTab('farms'); show('insights'); }}>View list</button>}
       <button type="button" onClick={clearAll}>Clear filters</button>
     </div>
   );

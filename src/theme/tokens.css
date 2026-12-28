@@ -23,6 +23,8 @@
   --series-5: #60a5fa;
   --series-6: #94a3b8;
   --halo: #081120;
+  /* Everything but the highlighted processor, inside a ring. */
+  --dimmed: #2b3648;
   --on-map: #ffffff;
   --font-display: 'Sora', system-ui, sans-serif;
   --font-body: 'Manrope', system-ui, sans-serif;

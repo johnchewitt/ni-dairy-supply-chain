@@ -82,3 +82,37 @@ export function listFarms(farms: readonly Farm[], search: string, sort: SortId) 
     return byId;
   });
 }
+
+/** Each supplied processor's part of the milk from these farms, largest first. */
+export function processorShares(farms: readonly Farm[], processors: number) {
+  const rows = Array.from({ length: processors }, (_, index) => ({ index, farms: 0, litres: 0, pct: 0 }));
+  let total = 0;
+  for (const farm of farms) {
+    const row = rows[farm.proc];
+    if (!row) continue;
+    row.farms += 1;
+    row.litres += farm.litres;
+    total += farm.litres;
+  }
+  return rows
+    .filter((r) => r.farms > 0)
+    .map((r) => ({ ...r, pct: (r.litres / total) * 100 }))
+    .sort((a, b) => b.litres - a.litres || a.index - b.index);
+}
+
+const HERD_STEP = 25;
+const HERD_TOP = 300;
+/** Farms by herd size in equal steps of 25 cows, with one open step at the top. The invented herds start at 30. */
+export function herdHistogram(farms: readonly Farm[]) {
+  const bins = [{ label: '30–49', from: 30, farms: 0 }];
+  for (let from = 50; from < HERD_TOP; from += HERD_STEP) bins.push({ label: `${from}–${from + HERD_STEP - 1}`, from, farms: 0 });
+  bins.push({ label: `${HERD_TOP}+`, from: HERD_TOP, farms: 0 });
+  for (const farm of farms) {
+    const i = farm.herd < 50 ? 0 : Math.min(Math.floor(farm.herd / HERD_STEP) - 1, bins.length - 1);
+    bins[i]!.farms += 1;
+  }
+  return bins;
+}
+
+/** Isolating a processor highlights it; it does not filter. */
+export const isolatedFarms = (farms: readonly Farm[], iso: number | null) => (iso === null ? farms : farms.filter((f) => f.proc === iso));

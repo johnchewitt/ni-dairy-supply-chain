@@ -52,6 +52,8 @@ ECharts theme from tokens; `useEChart` hook; processor share bars + herd histogr
 
 **Gate adds:** isolate a processor → map dims others AND charts re-rank, from one store value; charts resize cleanly with panel collapse and window resize.
 
+**Stage 3 status (28 December 2026):** built. The Insights panel has two views, Charts and Farm list; choosing a collection site or "View list" opens the list. Share bars are by litres of the farms the filters leave, and re-rank with the filters. A name in the map key or a share bar highlights one processor: single farms are dimmed with a FeatureEffect, and the slices of grouped rings are greyed (effects do not dim parts of a group). Highlighting leaves the headline figures, counts and list unchanged; the herd chart shows the highlighted processor's farms. Charts load after the page (about 170 kB compressed). Not yet verified: a real phone, Safari, a screen reader; the charts have a text summary but are not keyboard operable, so the map key is the keyboard route.
+
 ## Stage 4 — Scenario engine + impact
 
 `scenario/engine.ts` pure functions + exhaustive unit tests; scenarioStore; Scenarios UI (kind selector; plant / corridor / DVO pickers); FeatureEffect highlighting (affected vivid, rest dimmed); impact readout in InsightsPanel (litres/yr at risk, % of pool, farms, by-processor bars); KPI "% at risk" card activates.

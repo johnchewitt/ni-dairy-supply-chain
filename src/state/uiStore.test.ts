@@ -39,4 +39,12 @@ describe('uiStore', () => {
     ui().reset();
     expect(ui().open).toEqual({ filters: true, insights: true, timeline: true });
   });
+
+  it('highlights one processor at a time, and a second choice clears it', () => {
+    ui().toggleIso(1);
+    ui().toggleIso(2);
+    expect(ui().iso).toBe(2);
+    ui().toggleIso(2);
+    expect(ui().iso).toBeNull();
+  });
 });

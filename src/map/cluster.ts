@@ -9,8 +9,9 @@ export const UNGROUP_SCALE = 300_000;
 /**
  * Each group is a ring split by processor, so grouping never hides who supplies whom.
  * The count in the middle needs Esri's font server, like the site names.
+ * With one processor picked out, the other slices are greyed: ArcGIS effects do not dim parts of a group.
  */
-export function clusterReduction(processors: readonly Processor[], withCount: boolean): FeatureReductionClusterProperties & { type: 'cluster' } {
+export function clusterReduction(processors: readonly Processor[], withCount: boolean, iso: number | null): FeatureReductionClusterProperties & { type: 'cluster' } {
   return {
     type: 'cluster',
     maxScale: UNGROUP_SCALE,
@@ -29,7 +30,7 @@ export function clusterReduction(processors: readonly Processor[], withCount: bo
     ],
     renderer: {
       type: 'pie-chart',
-      attributes: processors.map((p, i) => ({ field: `proc_${i}`, label: p.name, color: seriesColour(i) })),
+      attributes: processors.map((p, i) => ({ field: `proc_${i}`, label: p.name, color: iso === null || iso === i ? seriesColour(i) : token('--dimmed') })),
       holePercentage: 0.62,
       backgroundFillSymbol: { type: 'simple-fill', color: token('--bg-app'), outline: { color: token('--halo'), width: 1 } },
       outline: { color: token('--halo'), width: 1.5 },

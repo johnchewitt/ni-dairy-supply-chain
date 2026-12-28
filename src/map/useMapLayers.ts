@@ -15,6 +15,7 @@ export function useMapLayers(ref: RefObject<MapElement | null>, ready: boolean, 
   const [fontLoads, setFontLoads] = useState(false);
   const farmsRef = useRef<FeatureLayer | null>(null);
   const grouped = useUiStore((s) => s.grouped);
+  const iso = useUiStore((s) => s.iso);
   useEffect(() => {
     const element = ref.current;
     const map = element?.map;
@@ -55,7 +56,7 @@ export function useMapLayers(ref: RefObject<MapElement | null>, ready: boolean, 
   // Runs after the effect above, so a new farm layer is grouped as soon as it is made.
   useEffect(() => {
     const farms = farmsRef.current;
-    if (farms && data) farms.featureReduction = grouped ? clusterReduction(data.processors, fontLoads) : null;
-  }, [ready, data, grouped, fontLoads]);
+    if (farms && data) farms.featureReduction = grouped ? clusterReduction(data.processors, fontLoads, iso) : null;
+  }, [ready, data, grouped, fontLoads, iso]);
   return drawing;
 }
