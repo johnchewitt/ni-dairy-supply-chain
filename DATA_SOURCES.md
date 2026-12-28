@@ -63,7 +63,8 @@ Machine-readable log of every assumption: LGD weights, processor shares, gravity
 - 331,835 dairy cows and 2.8bn litres in 2025: confirmed on the DAERA pages above.
 - TB: all ten vet-area rates and the NI rate are published figures. In each, new reactor herds ÷ herds tested gives the stated rate, and the areas add up to the NI counts (2,123 of 21,205 herds).
 - Farm count, share of herds over 100 and the district split: **not confirmed**. They are in the 2026 census data tables (Tables 5.5 and 6.6 of the spreadsheet), which DAERA's site does not allow automated tools to fetch. Download it by hand from https://www.daera-ni.gov.uk/publications/agricultural-census-northern-ireland-2026. The Ulster Farmers' Union quotes the 2024 census as 3,133 farms, mean 104.
-- Shipped file: 331,835 cows, 2,799,999,985 litres, mean herd 108.8, 39.6% over 100 cows. 254 farms sit at the generator's 30-cow floor, so the small end of the herd distribution is artificial.
+- Shipped file: 331,835 cows, 2,799,999,985 litres, mean herd 108.8, 39.6% over 100 cows. 254 farms sit at the generator's 30-cow floor, so the small end of the herd distribution is artificial (the herd chart says so). Median herd 83.
+- District assignment on the full (unsimplified) outlines: 3,048 of 3,050 farms inside their stated district; SYN2624 is 29 m and SYN2924 1 m outside.
 
 ## Processor site positions
 

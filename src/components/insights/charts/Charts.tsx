@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import { useMediaQuery } from '../../../app/useMediaQuery';
-import { formatCount } from '../../../data/format';
+import { formatCount, formatLitres } from '../../../data/format';
 import { seriesColour } from '../../../map/theme';
 import { useDataStore } from '../../../state/dataStore';
 import { useFilterStore } from '../../../state/filterStore';
-import { herdHistogram, isolatedFarms, processorShares } from '../../../state/selectors';
+import { HERD_FLOOR, herdHistogram, herdStats, isolatedFarms, processorShares, selectKpis } from '../../../state/selectors';
 import { useUiStore } from '../../../state/uiStore';
 import { useFilteredFarms } from '../../../state/useFilteredFarms';
 import { EmptyState, LoadingState } from '../../common/States';
+import { HerdTable, ShareTable } from './ChartTables';
 import { HerdChart } from './HerdChart';
+import { HighlightNote } from './HighlightNote';
 import { ShareChart } from './ShareChart';
 
 export function Charts() {
@@ -16,13 +18,12 @@ export function Charts() {
   const farms = useFilteredFarms();
   const iso = useUiStore((s) => s.iso);
   const clearIso = useUiStore((s) => s.clearIso);
-  const showMap = useUiStore((s) => s.showMap);
-  const narrow = useUiStore((s) => s.narrow);
   const clearAll = useFilterStore((s) => s.clearAll);
   const animate = !useMediaQuery('(prefers-reduced-motion: reduce)');
   const shares = useMemo(() => processorShares(farms, data?.processors.length ?? 0), [farms, data]);
   const herdFarms = useMemo(() => isolatedFarms(farms, iso), [farms, iso]);
   const bins = useMemo(() => herdHistogram(herdFarms), [herdFarms]);
+  const stats = useMemo(() => herdStats(herdFarms), [herdFarms]);
 
   if (status === 'loading') return <LoadingState label="Loading the charts" />;
   // The map area already reports the failure and offers Retry, so it is not reported twice.
@@ -37,25 +38,25 @@ export function Charts() {
   const name = iso === null ? null : data.processors[iso]!.name;
   return (
     <div className="charts">
-      {name && (
-        <p className="charts__iso" data-testid="iso-note" role="status">
-          Highlighting <b>{name}</b>
-          <button type="button" className="link-button" onClick={clearIso}>Show all</button>
-          {narrow && <button type="button" className="link-button" onClick={showMap}>View map</button>}
-        </p>
-      )}
+      {iso !== null && name && <HighlightNote processor={iso} name={name} farms={herdFarms} />}
       <section aria-label="Share of milk by processor">
         <h3>Share of milk by processor <span className="badge">SYNTHETIC</span></h3>
         <ShareChart shares={shares} processors={data.processors} animate={animate} />
-        <p className="charts__note">Invented shares of the farms shown. Choose a bar, or a name in the map key, to highlight it.</p>
+        <p className="charts__note" data-testid="share-basis">Share of {formatLitres(selectKpis(farms).litres)} from the {formatCount(farms.length)} farms shown. Shares are invented. Choose a bar, or a name in the map key, to highlight it.</p>
+        <ShareTable shares={shares} processors={data.processors} />
       </section>
       <section aria-label="Farms by herd size">
         <h3>Farms by herd size <span className="badge">SYNTHETIC</span></h3>
         {herdFarms.length ? (
           <>
             <p className="charts__sub" data-testid="herd-sub">{name ?? 'All processors'} · {formatCount(herdFarms.length)} farms</p>
+            <p className="charts__stats" data-testid="herd-stats">Median {formatCount(stats.median)} cows · mean {formatCount(Math.round(stats.mean))}</p>
             <HerdChart bins={bins} colour={iso === null ? null : seriesColour(iso)} animate={animate} />
-            <p className="charts__note">Cows per herd, from the start of each step of 25. Invented herds start at 30 cows.</p>
+            <p className="charts__note">
+              Steps of 25 cows, each named by where it starts. Invented herds start at {HERD_FLOOR} cows
+              {stats.atFloor > 0 && `, and ${formatCount(stats.atFloor)} of these farms sit at exactly ${HERD_FLOOR}`}.
+            </p>
+            <HerdTable bins={bins} />
           </>
         ) : (
           <EmptyState title="No farms to chart">{name} supplies none of the farms shown. <button type="button" className="link-button" onClick={clearIso}>Show all</button></EmptyState>

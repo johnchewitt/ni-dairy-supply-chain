@@ -23,7 +23,15 @@ const mapState = (page: Page) =>
     const layer = view.map!.layers.find((l) => l.title === 'Dairy farms (synthetic)') as unknown as FeatureLayer;
     const layerView = (await view.whenLayerView(layer as never)) as unknown as FeatureLayerView;
     const reduction = layer.featureReduction as unknown as { renderer: { attributes: { color: { toHex: () => string } }[] } } | null;
-    return { effect: layerView.featureEffect?.filter?.where ?? null, ring: reduction?.renderer.attributes.map((a) => a.color.toHex()) ?? null };
+    const graphics = (title: string) =>
+      (view.map!.layers.find((l) => l.title === title) as unknown as { graphics: { toArray: () => { visible: boolean; symbol: { size: number }; attributes: { proc: number } }[] } } | undefined)?.graphics.toArray() ?? [];
+    return {
+      effect: layerView.featureEffect?.filter?.where ?? null,
+      ring: reduction?.renderer.attributes.map((a) => a.color.toHex()) ?? null,
+      // Processors whose collection sites are drawn at full size, and whose names are shown.
+      sites: [...new Set(graphics('Processor sites').filter((g) => g.symbol.size === 18).map((g) => g.attributes.proc))].sort(),
+      names: [...new Set(graphics('Processor site names').filter((g) => g.visible).map((g) => g.attributes.proc))].sort(),
+    };
   });
 
 const legendName = (page: Page, name: string) => page.getByTestId('legend').getByRole('button', { name: new RegExp(`^${name}`) });
@@ -46,6 +54,10 @@ test('the key highlights one processor on the map and charts, and a second choic
   expect(lit.ring![1]).toBe(before.ring![1]);
   expect(new Set(lit.ring!.filter((_, i) => i !== 1)).size).toBe(1);
   expect(lit.ring![0]).not.toBe(before.ring![0]);
+  // Only that processor's collection sites stay bright.
+  expect(before.sites.length).toBeGreaterThan(1);
+  expect(lit.sites).toEqual([1]);
+  expect(lit.names.filter((p) => p !== 1)).toEqual([]);
   // A highlight is not a filter.
   await expect(page.getByTestId('kpi-farms')).toContainText(count(rows.length));
 
@@ -82,6 +94,42 @@ test('choosing a share bar highlights that processor, and filters re-rank the ba
   await expect.poll(async () => (await names())[0]).toBe(`${processors[top]!.name} ${share}%`);
   await expect(page.getByTestId('herd-sub')).toHaveText(`All processors · ${count(local.length)} farms`);
   expect(errors).toEqual([]);
+});
+
+test('the tables give the chart figures and work from the keyboard', async ({ page }) => {
+  const errors = collectErrors(page);
+  await open(page);
+  await chartsDrawn(page);
+  await page.getByTestId('share-table').locator('summary').press('Enter');
+  const name = page.getByTestId('share-table').getByRole('button', { name: 'Dale Farm' });
+  const row = page.getByTestId('share-table').getByRole('row').filter({ has: page.getByRole('button', { name: 'Dale Farm' }) });
+  await expect(row).toContainText(`${count(dale.length)}`);
+  await expect(row).toContainText(daleShare);
+  await name.press('Enter');
+  await expect(name).toHaveAttribute('aria-pressed', 'true');
+  const note = page.getByTestId('iso-note');
+  await expect(note).toContainText(`${count(dale.length)} farms · ${count(dale.reduce((a, r) => a + r[5], 0))} cows`);
+
+  await page.getByTestId('herd-table').locator('summary').press('Enter');
+  const step = page.getByTestId('herd-table').getByRole('row').filter({ has: page.getByRole('rowheader', { name: '25–49' }) });
+  await expect(step).toContainText(count(dale.filter((r) => r[5] < 50).length));
+
+  await note.getByRole('button', { name: 'Show only these farms' }).press('Enter');
+  await expect(page.getByTestId('supplier-totals')).toContainText(`${count(dale.length)} farms`);
+  await expect(page.getByTestId('kpi-farms')).toContainText(count(dale.length));
+  await expect(note).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('a phone does not download the charts until they are opened', async ({ page }) => {
+  const chartRequests: string[] = [];
+  page.on('request', (r) => { if (/\/Charts-[^/]*\.js$/.test(r.url())) chartRequests.push(r.url()); });
+  await open(page, 390);
+  await page.waitForLoadState('networkidle');
+  expect(chartRequests).toEqual([]);
+  await page.getByTestId('toggle-insights').click();
+  await chartsDrawn(page);
+  expect(chartRequests).toHaveLength(1);
 });
 
 test('charts survive closing and reopening the panel without piling up', async ({ page }) => {

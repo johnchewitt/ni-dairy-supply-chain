@@ -242,7 +242,7 @@ test('clicking a group summarises its farms and says they are synthetic', async 
     await expect(page.getByText(title).first()).toBeVisible({ timeout: 3000 });
   }).toPass();
   await expect(page.locator('dt', { hasText: 'Lakeland Dairies' }).first()).toBeVisible();
-  await expect(page.getByText('Milk a year').first()).toBeVisible();
+  await expect(page.locator('dt', { hasText: 'Milk a year' }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -1,5 +1,6 @@
 import esriConfig from '@arcgis/core/config.js';
 import Graphic from '@arcgis/core/Graphic.js';
+import type ArcGISMap from '@arcgis/core/Map.js';
 import Point from '@arcgis/core/geometry/Point.js';
 import Polyline from '@arcgis/core/geometry/Polyline.js';
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
@@ -50,6 +51,29 @@ function labelPlacement(name: string) {
   return { yoffset: -20 };
 }
 
+function siteSymbol(processor: number, dimmed: boolean) {
+  return {
+    type: 'simple-marker' as const,
+    style: 'diamond' as const,
+    size: dimmed ? 12 : 18,
+    color: dimmed ? token('--dimmed') : seriesColour(processor),
+    outline: { color: token(dimmed ? '--text-2' : '--on-map'), width: dimmed ? 1 : 2 },
+  };
+}
+
+/** With a processor picked out, only its collection sites keep their colour and name. */
+export function highlightSites(map: ArcGISMap, iso: number | null) {
+  for (const layer of map.layers.toArray()) {
+    if (layer.title !== 'Processor sites' && layer.title !== 'Processor site names') continue;
+    for (const graphic of (layer as GraphicsLayer).graphics) {
+      const processor = graphic.attributes.proc as number;
+      const dimmed = iso !== null && iso !== processor;
+      if (layer.title === 'Processor sites') graphic.symbol = siteSymbol(processor, dimmed);
+      else graphic.visible = !dimmed;
+    }
+  }
+}
+
 // Labels sit in their own layer so that they can be left out.
 function siteLayers({ processors }: Dataset) {
   const markers = new GraphicsLayer({ title: 'Processor sites' });
@@ -58,10 +82,10 @@ function siteLayers({ processors }: Dataset) {
   processors.forEach((p, i) => {
     for (const site of p.sites) {
       const geometry = new Point({ latitude: site.lat, longitude: site.lon });
-      const attributes = { site: site.name, processor: p.name };
+      const attributes = { site: site.name, processor: p.name, proc: i };
       markers.add(new Graphic({
         geometry, attributes,
-        symbol: { type: 'simple-marker', style: 'diamond', size: 18, color: seriesColour(i), outline: { color: token('--on-map'), width: 2 } },
+        symbol: siteSymbol(i, false),
         popupTemplate: { title: '{site}', content: '{processor} collection site. Location approximate.' },
       }));
       labels.add(new Graphic({

@@ -161,7 +161,20 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 .charts__sub { margin: 0; font-weight: 600; color: var(--cyan-200); }
 .charts__iso { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 10px; border: 1px solid var(--cyan-400); border-radius: 8px; font-size: 12px; }
 .chart { width: 100%; }
-.chart--herd { height: 190px; }
+.chart--herd { height: 210px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.charts__iso p { margin: 0; width: 100%; }
+.charts__figures { font: 400 11px var(--font-mono); color: var(--cyan-200); }
+.charts__stats { margin: 2px 0 0; font-size: 11px; color: var(--text-1); }
+.chart-table { margin-top: 6px; font-size: 11px; }
+.chart-table summary { cursor: pointer; min-height: 24px; line-height: 24px; color: var(--cyan-400); }
+.chart-table table { width: 100%; border-collapse: collapse; }
+.chart-table :is(th, td) { padding: 2px 0 2px 6px; text-align: right; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+.chart-table th:first-child { padding-left: 0; text-align: left; font-weight: 400; }
+.chart-table thead th { color: var(--text-2); font-weight: 600; }
+.chart-table td { font-family: var(--font-mono); }
+.chart-table button { min-height: 24px; padding: 0 4px; background: none; border: 1px solid transparent; border-radius: 6px; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: underline; }
+.chart-table button[aria-pressed='true'] { border-color: var(--cyan-400); background: var(--bg-raised); }
 
 @media (max-width: 899px) {
   .kpi strong { font-size: 18px; }

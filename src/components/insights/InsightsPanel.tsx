@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useFilterStore } from '../../state/filterStore';
 import { useUiStore } from '../../state/uiStore';
 import { ErrorBoundary } from '../common/ErrorBoundary';
@@ -14,6 +14,10 @@ export function InsightsPanel() {
   const tab = useUiStore((s) => s.insightsTab);
   const setTab = useUiStore((s) => s.setInsightsTab);
   const plant = useFilterStore((s) => s.filters.plant);
+  // The charting code is only downloaded once the charts are first on screen: phones start with the panel closed.
+  const visible = useUiStore((s) => s.open.insights) && tab === 'charts';
+  const [seen, setSeen] = useState(visible);
+  if (visible && !seen) setSeen(true);
   // Choosing a collection site is asking for its farms.
   useEffect(() => {
     if (plant !== null) setTab('farms');
@@ -28,7 +32,7 @@ export function InsightsPanel() {
       {/* Both stay mounted, so the list keeps its search and the charts their state. */}
       <div hidden={tab !== 'charts'}>
         <ErrorBoundary label="The charts" onRetry={() => window.location.reload()}>
-          <Suspense fallback={<LoadingState label="Loading the charts" />}><Charts /></Suspense>
+          {seen && <Suspense fallback={<LoadingState label="Loading the charts" />}><Charts /></Suspense>}
         </ErrorBoundary>
       </div>
       <div hidden={tab !== 'farms'}><SupplierList /></div>

@@ -52,7 +52,17 @@ ECharts theme from tokens; `useEChart` hook; processor share bars + herd histogr
 
 **Gate adds:** isolate a processor → map dims others AND charts re-rank, from one store value; charts resize cleanly with panel collapse and window resize.
 
-**Stage 3 status (28 December 2026):** built. The Insights panel has two views, Charts and Farm list; choosing a collection site or "View list" opens the list. Share bars are by litres of the farms the filters leave, and re-rank with the filters. A name in the map key or a share bar highlights one processor: single farms are dimmed with a FeatureEffect, and the slices of grouped rings are greyed (effects do not dim parts of a group). Highlighting leaves the headline figures, counts and list unchanged; the herd chart shows the highlighted processor's farms. Charts load after the page (about 170 kB compressed). Not yet verified: a real phone, Safari, a screen reader; the charts have a text summary but are not keyboard operable, so the map key is the keyboard route.
+**Stage 3 status (28 December 2026):** built. The Insights panel has two views, Charts and Farm list; choosing a collection site or "View list" opens the list. Share bars are by litres of the farms the filters leave, and re-rank with the filters. A name in the map key or a share bar highlights one processor: single farms are dimmed with a FeatureEffect, and the slices of grouped rings are greyed (effects do not dim parts of a group). Highlighting leaves the headline figures, counts and list unchanged; the herd chart shows the highlighted processor's farms. Charts load after the page (about 170 kB compressed).
+
+**Stage 3 review (28 December 2026).** Gate passed: each of the seven processors changes the map, share bars and histogram together and a second choice restores; charts resize without piling up; a failed chart download leaves the map and farm list working. Chart figures were recalculated separately from `farms.json` and matched; every farm has the nearest site of its processor, the right distance and its area's TB rate; 3,048 of 3,050 farms fall inside their district on the full outline (the other two are 1 m and 29 m outside). Five improvements made:
+
+1. Herd histogram uses equal 25-cow steps (the first step was 20 wide, the rest 25), names its axes, gives median and mean, and says how many herds sit at the invented 30-cow floor. The share chart states what the shares are of.
+2. Both charts have a table of their figures; processor names in the share table highlight from the keyboard.
+3. Collection sites follow the highlight: other processors' sites shrink and grey out, and their names are hidden.
+4. The highlight note gives that processor's farms, cows and litres among the farms shown, and can filter to them.
+5. The charting code (about 170 kB compressed) downloads only when the charts are first on screen, so phones no longer fetch it on arrival.
+
+Still not verified: a real phone or tablet, Safari, Firefox, a screen reader, a Lighthouse score. Carry forward: the 2026 farm count and district split, the ConsultingWhere logo, and a herd distribution without the pile-up at 30 cows (254 farms, 8%).
 
 ## Stage 4 — Scenario engine + impact
 

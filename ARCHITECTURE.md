@@ -79,7 +79,7 @@ interface Processor { name: string; colour: string; sites: PlantSite[]; share: n
   - `selectFilteredFarms` — filters applied.
   - `selectKpis` — farms, cows, litres over filtered set; plus `atRiskLitres`/`%` when a scenario is active.
   - `selectAffected(farm)` — scenario predicate (delegates to scenario engine).
-  - `selectChartData` — processor shares, herd histogram, impact-by-processor.
+  - `selectChartData` — processor shares, herd histogram (equal 25-cow steps) with median and mean, impact-by-processor.
 
 Rule: map, KPI cards and charts all consume the SAME selectors. If two surfaces could show different numbers for the same concept, the design is wrong.
 
@@ -110,6 +110,8 @@ No DOM, no ArcGIS imports — importable by tests, map effects and charts alike.
 ## Charts (ECharts)
 
 - One `useEChart(option)` hook: creates on mount, `setOption` on data change (with `notMerge:false`), resizes via ResizeObserver, disposes on unmount. Dynamic `import('echarts/core')` + needed charts/components only (BarChart, LineChart, GridComponent, TooltipComponent).
+- Each chart has a table of the same figures (`ChartTables.tsx`); the share table is the keyboard route to highlighting. The chart chunk loads when the charts are first visible.
+- A highlighted processor (`uiStore.iso`) also restyles the processor site graphics (`highlightSites`).
 - All options built from `echartsTheme.ts` (tokens). Charts: processor share (horizontal bars, direct value labels), herd-size histogram, scenario impact by processor, timeline series (price p/l and production m litres — two separate single-axis charts stacked, never dual-axis).
 
 ## Error / loading / empty strategy

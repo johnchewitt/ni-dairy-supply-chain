@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Dataset } from '../data/loadFarms';
 import { useUiStore } from '../state/uiStore';
 import { clusterReduction } from './cluster';
-import { buildLayers, labelFontAvailable } from './layers';
+import { buildLayers, highlightSites, labelFontAvailable } from './layers';
 import type { MapElement } from './types';
 
 /** `stalled` means the farms never appeared, usually because ArcGIS could not fetch its own files. */
@@ -58,5 +58,9 @@ export function useMapLayers(ref: RefObject<MapElement | null>, ready: boolean, 
     const farms = farmsRef.current;
     if (farms && data) farms.featureReduction = grouped ? clusterReduction(data.processors, fontLoads, iso) : null;
   }, [ready, data, grouped, fontLoads, iso]);
+  useEffect(() => {
+    const map = ref.current?.map;
+    if (map && data) highlightSites(map, iso);
+  }, [ref, ready, data, fontLoads, iso]);
   return drawing;
 }

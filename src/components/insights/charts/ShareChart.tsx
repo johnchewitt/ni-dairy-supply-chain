@@ -30,7 +30,15 @@ export function ShareChart({ shares, processors, animate }: Props) {
       type: 'bar',
       barWidth: 12,
       cursor: 'pointer',
-      data: shares.map((s) => ({ value: s.litres, itemStyle: { color: seriesColour(s.index), opacity: iso === null || iso === s.index ? 1 : 0.25, borderRadius: [0, 4, 4, 0] } })),
+      data: shares.map((s) => {
+        const faded = iso !== null && iso !== s.index;
+        return {
+          value: s.litres,
+          itemStyle: { color: seriesColour(s.index), opacity: faded ? 0.25 : 1, borderRadius: [0, 4, 4, 0] },
+          // Faded bars keep readable figures.
+          label: { opacity: 1, color: token(faded ? '--text-2' : '--text-1') },
+        };
+      }),
       label: { show: true, position: 'right', color: token('--text-1'), fontFamily: token('--font-mono'), fontSize: 11, formatter: (p) => formatPct(shares[p.dataIndex]!.pct) },
     }],
   }), [shares, processors, names, iso, animate]);

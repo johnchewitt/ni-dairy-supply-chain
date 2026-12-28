@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseFarms } from '../data/loadFarms';
+import { countByProcessor, filterFarms, herdHistogram, herdStats, isolatedFarms, processorShares, listFarms, NO_FILTERS, selectFilteredFarms, selectKpis } from './selectors';
 import { useFilterStore } from './filterStore';
-import { countByProcessor, filterFarms, herdHistogram, isolatedFarms, processorShares, listFarms, NO_FILTERS, selectFilteredFarms, selectKpis } from './selectors';
 
 const farms = parseFarms(JSON.parse(readFileSync('public/data/farms.json', 'utf8')));
 
@@ -62,11 +62,36 @@ describe('chart figures', () => {
     const bins = herdHistogram(farms);
     expect(bins.reduce((a, b) => a + b.farms, 0)).toBe(farms.length);
     const at = (herd: number) => herdHistogram([{ ...farms[0]!, herd }]).find((b) => b.farms === 1)!.label;
-    expect([30, 49, 50, 74, 75, 299, 300, 1190].map(at)).toEqual(['30–49', '30–49', '50–74', '50–74', '75–99', '275–299', '300+', '300+']);
+    expect([30, 49, 50, 74, 75, 299, 300, 1190].map(at)).toEqual(['25–49', '25–49', '50–74', '50–74', '75–99', '275–299', '300+', '300+']);
   });
 
   it('narrows to the highlighted processor without touching the list otherwise', () => {
     expect(isolatedFarms(farms, null)).toBe(farms);
     expect(isolatedFarms(farms, 2).every((f) => f.proc === 2)).toBe(true);
+  });
+});
+
+describe('showing only one processor', () => {
+  it('replaces the processor and site choice and keeps the other filters', () => {
+    useFilterStore.setState({ filters: { ...NO_FILTERS, processors: new Set([0, 2]), plant: 'Omagh', lgds: new Set(['Mid Ulster']) } });
+    useFilterStore.getState().onlyProcessor(1);
+    const { filters } = useFilterStore.getState();
+    expect([...filters.processors]).toEqual([1]);
+    expect(filters.plant).toBeNull();
+    expect([...filters.lgds]).toEqual(['Mid Ulster']);
+    useFilterStore.getState().clearAll();
+  });
+});
+
+describe('herd statistics', () => {
+  it('gives the median, mean and the number of herds at the generator\u2019s floor', () => {
+    const herds = (values: number[]) => values.map((herd) => ({ ...farms[0]!, herd }));
+    expect(herdStats(herds([30, 40, 200]))).toEqual({ median: 40, mean: 90, atFloor: 1 });
+    expect(herdStats(herds([30, 40, 60, 200])).median).toBe(50);
+    expect(herdStats([])).toEqual({ median: 0, mean: 0, atFloor: 0 });
+  });
+
+  it('matches the figures shipped with the dataset', () => {
+    expect(herdStats(farms)).toMatchObject({ median: 83, atFloor: 254 });
   });
 });
