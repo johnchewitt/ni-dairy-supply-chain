@@ -54,7 +54,7 @@ The app:
 
 - It needs the internet. The map library fetches some of its files from Esri, and the basemaps come from Esri and OpenStreetMap.
 - The first visit downloads about 3 MB and is slow to become responsive on weak hardware. Lighthouse 13 on a test machine with two processors and no graphics card scored performance 49 (desktop) and 50 (mobile), below the target of 80; accessibility and best practices scored 100. It has not been measured on an ordinary laptop or phone.
-- The browser tests have run in Chromium only. The WebKit engine was spot-checked with WebKitGTK on Linux, which is not Safari. Firefox, a real phone and a screen reader have not been tried.
+- The browser tests pass in Chromium and WebKit on GitHub's Linux machines. That is not the same as Safari. Firefox, a real phone and a screen reader have not been tried.
 - Single farms cannot be picked on the map with the keyboard; use the farm list. The map's own zoom buttons and popups still animate when reduced motion is asked for.
 - Layouts are designed for screens 390 pixels wide and up. Narrower screens work but are crowded. On a 4K screen with no display scaling the text is small; zoom the browser.
 - Collection site markers can cover affected farms.
